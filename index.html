@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three Arrows Records</title>
+  <meta name="description" content="Three Arrows Records. Voiceless Youth Collective. Tapes and records.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- (a) THE FLAG -->
+  <header class="flag">
+    <!-- Three-arrows mark: three parallel arrows pointing down-left, white on black. -->
+    <svg viewBox="0 0 100 100" role="img" aria-label="Three arrows pointing down and to the left">
+      <rect width="100" height="100" fill="#000"/>
+      <g transform="translate(3 0) rotate(30 50 50) scale(0.96)" stroke="#fff" stroke-width="5" stroke-linecap="square" fill="#fff" stroke-linejoin="miter">
+        <!-- shafts -->
+        <line x1="28" y1="14" x2="28" y2="72"/>
+        <line x1="50" y1="17" x2="50" y2="75"/>
+        <line x1="72" y1="20" x2="72" y2="78"/>
+        <!-- heads -->
+        <polygon points="21,70 35,70 28,85"/>
+        <polygon points="43,73 57,73 50,88"/>
+        <polygon points="65,76 79,76 72,91"/>
+      </g>
+    </svg>
+    <h1 class="wordmark"><span>THREE ARROWS</span><span>RECORDS</span></h1>
+  </header>
+
+  <!-- (b) THE TREE -->
+  <nav class="tree" aria-label="Label tree">
+    <ul>
+      <li>
+        <button class="node" aria-expanded="true">THREE ARROWS RECORDS</button>
+        <ul>
+          <li>
+            <button class="node" aria-expanded="true">VOICELESS YOUTH COLLECTIVE</button>
+            <ul>
+              <li>
+                <button class="node" aria-expanded="true"><span class="label-note">in affiliation with:</span></button>
+                <ul>
+                  <li><span class="leaf">4D4E / SAINTCASSIANI / DISSEEVERS PORCH CAT SYNDICATE</span></li>
+                  <li><span class="leaf">CURB KID INTERNATIONAL</span></li>
+                  <li><span class="leaf">NATION WIDE PIRATE CREW</span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <button class="node" aria-expanded="true">IMPRINTS</button>
+            <ul>
+              <li>
+                <button class="node" aria-expanded="true">actually,tapes.records! <span class="note">(cassette distro)</span></button>
+                <ul>
+                  <li>
+                    <button class="node" aria-expanded="false">BANDS</button>
+                    <ul>
+                      <!-- Add cassette bands here, one per line, e.g.:
+                      <li><a class="leaf" href="bands/band-name/index.html">BAND NAME</a></li>
+                      -->
+                      <li><span class="leaf empty">(nothing here yet)</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <button class="node" aria-expanded="true">nobodywantstapestheywantrecordsrecords <span class="note">(vinyl)</span></button>
+                <ul>
+                  <li>
+                    <button class="node" aria-expanded="false">BANDS</button>
+                    <ul>
+                      <!-- Add vinyl bands here, one per line, e.g.:
+                      <li><a class="leaf" href="bands/band-name/index.html">BAND NAME</a></li>
+                      -->
+                      <li><span class="leaf empty">(nothing here yet)</span></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- (c) FOOTER -->
+  <footer class="foot">
+    contact: <a href="mailto:you@example.com">you@example.com</a> &middot; hand-built. no tracking. no cookies.
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- EDIT: band name -->
+  <title>BAND NAME — Three Arrows Records</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+  <a class="back" href="../../index.html">&larr; THREE ARROWS RECORDS</a>
+
+  <header class="band-head">
+    <!-- EDIT: band name -->
+    <h1>BAND NAME</h1>
+    <!-- EDIT: release title and imprint -->
+    <p class="imprint">RELEASE TITLE &middot; actually,tapes.records!</p>
+  </header>
+
+  <main class="release">
+
+    <!-- Put the cover art in this folder and name it cover.jpg -->
+    <img class="cover" src="cover.jpg" alt="Cover art (drop cover.jpg into this folder)">
+
+    <!--
+      TRACK LIST
+      To add a track: copy one whole <li class="track">...</li> block and change
+        1. the title text
+        2. the mp3 file name (src="...")
+        3. BOTH ids so they match each other and are unique (lyrics-1, lyrics-2, lyrics-3 ...)
+        4. the lyrics text
+      Line breaks you type in the lyrics will show up on the page.
+    -->
+    <ol class="tracks">
+
+      <li class="track">
+        <button class="track-title" aria-expanded="false" aria-controls="lyrics-1">FIRST SONG</button>
+        <audio controls preload="none" src="01.mp3"></audio>
+        <div class="lyrics" id="lyrics-1" hidden>
+          Lyrics for the first song go here.
+          Each line on its own line.
+        </div>
+      </li>
+
+      <li class="track">
+        <button class="track-title" aria-expanded="false" aria-controls="lyrics-2">SECOND SONG</button>
+        <audio controls preload="none" src="02.mp3"></audio>
+        <div class="lyrics" id="lyrics-2" hidden>
+          Lyrics for the second song go here.
+        </div>
+      </li>
+
+      <li class="track">
+        <button class="track-title" aria-expanded="false" aria-controls="lyrics-3">THIRD SONG</button>
+        <audio controls preload="none" src="03.mp3"></audio>
+        <div class="lyrics" id="lyrics-3" hidden>
+          Lyrics for the third song go here.
+        </div>
+      </li>
+
+    </ol>
+  </main>
+
+  <footer class="foot">
+    <a href="../../index.html">three arrows records</a> &middot; hand-built. no tracking. no cookies.
+  </footer>
+
+  <script src="../../site.js"></script>
+</body>
+</html>
