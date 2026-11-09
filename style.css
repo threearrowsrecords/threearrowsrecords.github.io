@@ -55,7 +55,9 @@ a:hover, a:focus-visible { color: var(--red); }
   align-items: center;
   justify-content: center;   /* mark + wordmark centered together as one unit */
   gap: 2.5rem;
-  padding: 30px 3rem;
+  /* Optical balance: the dense text block makes true center read right-heavy, so the
+     content is nudged 18px left (36px more padding on the right than on the left). */
+  padding: 30px calc(3rem + 18px) 30px calc(3rem - 18px);
   background: var(--black);
   border: 3px solid var(--white);
   border-bottom: 12px solid var(--red);
