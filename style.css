@@ -44,23 +44,22 @@ a:hover, a:focus-visible { color: var(--red); }
   border-bottom: 12px solid var(--red);
 }
 
-.flag svg { flex: 0 0 auto; width: 9rem; height: 9rem; }
+.flag .mark { flex: 0 0 auto; width: 9rem; height: 9rem; }
 
-.wordmark {
-  margin: 0;
+/* Wordmark block: same height as the mark; width follows from the viewBox (220:100). */
+.wordmark { margin: 0; flex: 0 0 auto; line-height: 0; }
+.wordmark svg { display: block; height: 9rem; width: auto; aspect-ratio: 220 / 100; overflow: visible; }
+.wordmark text {
   font-family: var(--mono);
   font-weight: 700;
-  font-size: clamp(1.4rem, 4.2vw, 2.6rem);
-  line-height: 1.15;
-  letter-spacing: 0.35em;
-  color: var(--white);
+  font-size: 44px;     /* in SVG units: cap height ~32 on a 34-unit line pitch = nearly touching */
+  fill: var(--white);
 }
-.wordmark span { display: block; }
-.wordmark span:last-child { color: var(--off); }
 
 @media (max-width: 36rem) {
   .flag { flex-direction: column; text-align: center; gap: 1.5rem; padding: 2rem 1rem; }
-  .flag svg { width: 7rem; height: 7rem; }
+  .flag .mark, .wordmark svg { height: 7rem; }
+  .flag .mark { width: 7rem; }
 }
 
 /* Keep the flag black when printed. */
