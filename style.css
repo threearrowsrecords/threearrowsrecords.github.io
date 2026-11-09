@@ -11,6 +11,22 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* League Gothic (SIL Open Font License, see assets/fonts/OFL.md), served from this site only. */
+@font-face {
+  font-family: "League Gothic";
+  src: url("assets/fonts/LeagueGothic-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "League Gothic";
+  src: url("assets/fonts/LeagueGothic-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 html { background: var(--black); }
@@ -50,11 +66,13 @@ a:hover, a:focus-visible { color: var(--red); }
 
 /* Wordmark block: same height as the mark; width follows from the viewBox (220:100). */
 .wordmark { margin: 0; flex: 0 0 auto; line-height: 0; }
-.wordmark svg { display: block; height: 9rem; width: auto; aspect-ratio: 220 / 100; overflow: visible; }
+.wordmark svg { display: block; height: 9rem; width: auto; aspect-ratio: 128 / 100; overflow: visible; }
 .wordmark text {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 44px;     /* in SVG units: cap height ~32 on a 34-unit line pitch = nearly touching */
+  font-family: "League Gothic", var(--mono);
+  font-style: italic;
+  font-weight: 400;    /* League Gothic has one weight; avoid fake bold */
+  font-size: 39.5px;   /* SVG units: cap height 29 (0.735em), line pitch 35.5 */
+  text-transform: uppercase;
   fill: var(--white);
 }
 
