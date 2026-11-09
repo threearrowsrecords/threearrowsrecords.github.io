@@ -18,9 +18,19 @@
          Line pitch is 1.22x the cap height (was 1.06x) for a little more air. -->
     <h1 class="wordmark">
       <svg viewBox="0 0 128 100" role="img" aria-label="Three Arrows Records">
-        <text x="0" y="29"   textLength="128" lengthAdjust="spacing">THREE</text>
-        <text x="0" y="64.5" textLength="128" lengthAdjust="spacing">ARROWS</text>
-        <text x="0" y="100"  textLength="128" lengthAdjust="spacing">RECORDS</text>
+        <defs>
+          <!-- Screen-print roughness: fine noise nudges the letter edges.
+               WEAR KNOB: scale (2 = barely, 4 = well-worn). -->
+          <filter id="wm-rough" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <g filter="url(#wm-rough)">
+          <text x="0" y="29"   textLength="128" lengthAdjust="spacing">THREE</text>
+          <text x="0" y="64.5" textLength="128" lengthAdjust="spacing">ARROWS</text>
+          <text x="0" y="100"  textLength="128" lengthAdjust="spacing">RECORDS</text>
+        </g>
       </svg>
     </h1>
   </header>

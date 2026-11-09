@@ -58,7 +58,26 @@ a:hover, a:focus-visible { color: var(--red); }
   background: var(--black);
   border: 3px solid var(--white);
   border-bottom: 12px solid var(--red);
+  position: relative;
+  isolation: isolate;
 }
+
+/* Paper grain over the whole banner: inline SVG fractal noise, lightened onto the black.
+   WEAR KNOB: opacity (0.06 = faint, 0.10 = obvious). */
+.flag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* Keep the circle mark above the grain: it has its own wear. */
+.flag .mark { position: relative; z-index: 2; }
 
 /* Mark image: 313px PNG whose white ring fills ~299px of it. 9.4rem makes the ring ~9rem tall,
    matching the wordmark. max-width keeps it from ever scaling above its natural size. */
