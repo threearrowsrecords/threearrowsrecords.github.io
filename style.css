@@ -44,7 +44,9 @@ a:hover, a:focus-visible { color: var(--red); }
   border-bottom: 12px solid var(--red);
 }
 
-.flag .mark { flex: 0 0 auto; width: 9rem; height: 9rem; }
+/* Mark image: 313px PNG whose white ring fills ~299px of it. 9.4rem makes the ring ~9rem tall,
+   matching the wordmark. max-width keeps it from ever scaling above its natural size. */
+.flag .mark { flex: 0 0 auto; display: block; width: 9.4rem; max-width: 313px; height: auto; }
 
 /* Wordmark block: same height as the mark; width follows from the viewBox (220:100). */
 .wordmark { margin: 0; flex: 0 0 auto; line-height: 0; }
@@ -58,8 +60,8 @@ a:hover, a:focus-visible { color: var(--red); }
 
 @media (max-width: 36rem) {
   .flag { flex-direction: column; text-align: center; gap: 1.5rem; padding: 2rem 1rem; }
-  .flag .mark, .wordmark svg { height: 7rem; }
-  .flag .mark { width: 7rem; }
+  .wordmark svg { height: 7rem; }
+  .flag .mark { width: 7.3rem; }
 }
 
 /* Keep the flag black when printed. */
