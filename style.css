@@ -53,8 +53,9 @@ a:hover, a:focus-visible { color: var(--red); }
 .flag {
   display: flex;
   align-items: center;
+  justify-content: center;   /* mark + wordmark centered together as one unit */
   gap: 2.5rem;
-  padding: 2.5rem 3rem;
+  padding: 30px 3rem;
   background: var(--black);
   border: 3px solid var(--white);
   border-bottom: 12px solid var(--red);
@@ -79,18 +80,19 @@ a:hover, a:focus-visible { color: var(--red); }
 /* Keep the circle mark above the grain: it has its own wear. */
 .flag .mark { position: relative; z-index: 2; }
 
-/* Mark image: 313px PNG whose white ring fills ~299px of it. 9.4rem makes the ring ~9rem tall,
-   matching the wordmark. max-width keeps it from ever scaling above its natural size. */
-.flag .mark { flex: 0 0 auto; display: block; width: 9.4rem; max-width: 313px; height: auto; }
+/* Mark image: 313px PNG whose white ring fills ~299px of it. 11rem makes the ring ~10.5rem
+   (168px) tall, matching the wordmark. max-width keeps it from ever scaling above natural size. */
+.flag .mark { flex: 0 0 auto; display: block; width: 11rem; max-width: 313px; height: auto; }
 
 /* Wordmark block: same height as the mark; width follows from the viewBox (220:100). */
 .wordmark { margin: 0; flex: 0 0 auto; line-height: 0; }
-.wordmark svg { display: block; height: 9rem; width: auto; aspect-ratio: 128 / 100; overflow: visible; }
+.wordmark svg { display: block; height: 10.5rem; width: auto; aspect-ratio: 105 / 100; overflow: visible; }
 .wordmark text {
   font-family: "League Gothic", var(--mono);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;    /* League Gothic has one weight; avoid fake bold */
-  font-size: 39.5px;   /* SVG units: cap height 29 (0.735em), line pitch 35.5 */
+  font-size: 39.55px;  /* SVG units: cap height 29 (0.735em), line pitch 35.5 */
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   fill: var(--white);
 }
