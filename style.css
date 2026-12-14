@@ -157,7 +157,27 @@ a:hover, a:focus-visible { color: var(--red); }
 .node:hover { background: var(--red); color: var(--white); }
 .node:hover::before { color: var(--white); }
 
-.node[aria-expanded="false"] + ul { display: none; }
+.node[aria-expanded="false"] ~ ul { display: none; }
+
+/* Cee-Lo door: three dice (4-5-6) beside the top line of the tree. */
+.dice {
+  display: inline-flex;
+  gap: 0.35em;
+  position: absolute;   /* pinned toward the right of the tree's top row; raise/lower "right" to slide it */
+  right: 12%;
+  top: -0.45em;      /* lifts the bigger dice so they centre on the line */
+  padding: 0.15rem 0.25rem;
+  text-decoration: none;
+}
+.dice .die { width: 2.2em; height: 2.2em; display: block; transition: transform 0.15s; }
+.dice .die rect { fill: var(--off); }
+.dice .die circle { fill: var(--black); }
+.dice .die-red circle { fill: var(--red); }
+.dice:hover .die:nth-child(1), .dice:focus-visible .die:nth-child(1) { transform: rotate(-12deg) translateY(-1px); }
+.dice:hover .die:nth-child(2), .dice:focus-visible .die:nth-child(2) { transform: rotate(7deg) translateY(1px); }
+.dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-5deg); }
+.dice:hover .die rect, .dice:focus-visible .die rect { fill: var(--white); }
+.dice:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
 
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
 .label-note { color: var(--dim); font-style: italic; }

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#170809">
+<title>Red Felt Cee-Lo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one screen, no scroll. Dark rail on top (bankroll) and bottom (chips, bet, roll).
+     Red felt between them, split into the house lane, the call line, and your lane. */
+  --felt: #7d0d18;
+  --felt-deep: #3a0407;
+  --rail: #170809;
+  --brass: #e2b964;
+  --ivory: #f5ecd9;
+  --ink: #1b1113;
+  --pip-red: #c4162a;
+  --font-display: "Bungee", "Arial Black", Impact, sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--rail);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.stage { height: 100%; container-type: size; }
+.table {
+  --die: clamp(36px, min(13cqw, 13cqh), 128px);
+  --chip: clamp(42px, min(11cqw, 10.5cqh), 74px);
+  --pad: clamp(10px, 2.4cqmin, 28px);
+  --fs-0: clamp(11px, 1.7cqmin, 15px);
+  --fs-1: clamp(14px, 2.3cqmin, 20px);
+  --fs-2: clamp(19px, 3.8cqmin, 36px);
+  --fs-3: clamp(20px, 5cqmin, 52px);
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.label {
+  font-size: var(--fs-0);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(245, 236, 217, .7);
+}
+
+/* ---------- top rail ---------- */
+.rail {
+  display: flex;
+  align-items: center;
+  gap: var(--pad);
+  padding: calc(var(--pad) * .6) var(--pad);
+  background: linear-gradient(#2a1113, var(--rail));
+  border-bottom: 1px solid rgba(226, 185, 100, .4);
+}
+.rail h1 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: .4em;
+  font: 400 clamp(20px, 4.4cqmin, 40px)/1 var(--font-display);
+  color: var(--brass);
+  white-space: nowrap;
+}
+.han { font: 600 .5em/1 var(--font-body); letter-spacing: .2em; color: rgba(226, 185, 100, .7); }
+.handno { margin: 0; white-space: nowrap; }
+.handno b { color: var(--ivory); font-variant-numeric: tabular-nums; }
+.rail .ghost { margin-left: auto; }
+.bank { text-align: right; line-height: 1; }
+.bank output {
+  display: block;
+  margin-top: .15em;
+  font: 400 clamp(20px, 4.4cqmin, 40px)/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  transform-origin: right center;
+}
+.bank.up output { animation: bankUp .9s ease-out; }
+.bank.down output { animation: bankDown .9s ease-out; }
+@keyframes bankUp { 0% { color: var(--brass); transform: scale(1.14); } 100% { color: var(--ivory); transform: none; } }
+@keyframes bankDown { 0% { opacity: .45; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
+
+.ghost {
+  background: none;
+  border: 1px solid rgba(245, 236, 217, .38);
+  border-radius: 999px;
+  padding: .22em .85em .28em;
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ghost:hover:not(:disabled) { border-color: var(--brass); color: var(--brass); }
+.ghost:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- felt ---------- */
+.felt {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding: calc(var(--pad) * 1.1) var(--pad);
+  background:
+    radial-gradient(120% 85% at 50% 46%, rgba(255, 96, 96, .17), transparent 62%),
+    radial-gradient(140% 120% at 50% 50%, transparent 52%, rgba(0, 0, 0, .6)),
+    linear-gradient(var(--felt), var(--felt-deep) 160%);
+}
+.felt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .6;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.felt::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pad) * .45);
+  z-index: -1;
+  pointer-events: none;
+  border: 1.5px solid rgba(226, 185, 100, .36);
+  border-radius: clamp(14px, 4cqmin, 44px);
+}
+
+.lane {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 calc(var(--pad) * 1.3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pad);
+}
+.who h2 {
+  margin: 0;
+  font: 400 var(--fs-3)/1 var(--font-display);
+  color: rgba(245, 236, 217, .5);
+  transition: color .3s;
+}
+.lane.active .who h2 { color: var(--ivory); }
+.role {
+  margin: .4em 0 0;
+  font-size: var(--fs-0);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(245, 236, 217, .6);
+}
+.lane.shooter .role { color: var(--brass); }
+
+.dice { display: flex; gap: calc(var(--die) * .3); justify-self: center; }
+.call { justify-self: end; text-align: right; }
+.call b {
+  display: block;
+  min-height: 1em;
+  font: 400 var(--fs-3)/1 var(--font-display);
+  white-space: nowrap;
+  transition: color .3s;
+}
+.call small {
+  display: block;
+  margin-top: .4em;
+  font-size: var(--fs-0);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(245, 236, 217, .7);
+  font-variant-numeric: tabular-nums;
+}
+.lane.won .call b { color: var(--brass); }
+
+.mid {
+  margin: 0 calc(var(--pad) * 1.6);
+  padding: calc(var(--pad) * .55) 0;
+  display: grid;
+  justify-items: center;
+  gap: .25em;
+  text-align: center;
+  border-block: 1px dashed rgba(226, 185, 100, .32);
+}
+.status {
+  margin: 0;
+  font: 400 var(--fs-2)/1.05 var(--font-display);
+  text-wrap: balance;
+}
+.status.win { color: var(--brass); }
+.why { margin: 0; font-size: var(--fs-1); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.legend {
+  margin: .2em 0 0;
+  font-size: var(--fs-0);
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(226, 185, 100, .78);
+  text-wrap: balance;
+}
+
+/* ---------- dice ---------- */
+.die {
+  position: relative;
+  width: var(--die);
+  height: var(--die);
+  perspective: calc(var(--die) * 6);
+  transform: rotate(var(--rz, 0deg));
+  transition: filter .35s;
+}
+.die::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 20%;
+  background: rgba(0, 0, 0, .55);
+  filter: blur(calc(var(--die) * .1));
+  transform: translate(7%, 12%);
+}
+.lane.idle .die { filter: brightness(.58); }
+.cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(.2, .7, .25, 1);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 13%;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  border-radius: 17%;
+  background: radial-gradient(circle at 30% 24%, #fffaf0, var(--ivory) 55%, #d6c9ae);
+  box-shadow: inset 0 0 0 1px rgba(60, 30, 10, .12), inset 0 0 calc(var(--die) * .14) rgba(120, 88, 48, .4);
+  backface-visibility: hidden;
+}
+.face span { display: grid; place-items: center; }
+.face i {
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #4b3b3f, var(--ink) 62%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6);
+}
+.f1 i { width: 150%; flex: none; }
+.f1 i, .f4 i { background: radial-gradient(circle at 36% 30%, #e8485a, var(--pip-red) 62%); }
+.f1 { transform: translateZ(calc(var(--die) * .5)); }
+.f6 { transform: rotateY(180deg) translateZ(calc(var(--die) * .5)); }
+.f2 { transform: rotateY(90deg) translateZ(calc(var(--die) * .5)); }
+.f5 { transform: rotateY(-90deg) translateZ(calc(var(--die) * .5)); }
+.f3 { transform: rotateX(90deg) translateZ(calc(var(--die) * .5)); }
+.f4 { transform: rotateX(-90deg) translateZ(calc(var(--die) * .5)); }
+
+.die.toss { animation: toss 1s cubic-bezier(.25, .6, .3, 1) both; }
+@keyframes toss {
+  0%   { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--r0)); }
+  58%  { transform: translate(0, 0) scale(1) rotate(var(--rz)); }
+  74%  { transform: translate(0, -10%) scale(1.07) rotate(var(--rz)); }
+  100% { transform: translate(0, 0) scale(1) rotate(var(--rz)); }
+}
+
+/* ---------- bottom rail ---------- */
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pad);
+  padding: calc(var(--pad) * .7) var(--pad);
+  background: linear-gradient(var(--rail), #2a1113);
+  border-top: 1px solid rgba(226, 185, 100, .4);
+}
+.chips { display: flex; gap: calc(var(--chip) * .2); }
+.chip {
+  position: relative;
+  width: var(--chip);
+  height: var(--chip);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font: 400 calc(var(--chip) * .23)/1 var(--font-display);
+  color: var(--t, #fff);
+  background:
+    radial-gradient(circle, var(--c) 0 56%, transparent 57%),
+    repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .6), 0 7px 14px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(0, 0, 0, .28);
+  transition: transform .12s, filter .2s;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ring, rgba(255, 255, 255, .5));
+}
+.c10 { --c: #1e4c9e; }
+.c100 { --c: #17161a; }
+.c1000 { --c: #d19a22; --t: #1b1113; --ring: rgba(27, 17, 19, .55); }
+.chip:hover:not(:disabled) { transform: translateY(-3px); }
+.chip:active:not(:disabled) { transform: translateY(1px); }
+.chip:disabled { filter: grayscale(.7) brightness(.5); cursor: not-allowed; }
+
+.bet { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .9em; min-width: 0; }
+.betline { display: flex; align-items: baseline; gap: .5em; }
+.betline output { font: 400 var(--fs-2)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.betbtns { display: flex; gap: .45em; }
+
+.go {
+  display: grid;
+  justify-items: center;
+  min-width: clamp(170px, 24cqw, 260px);
+  padding: .42em 1em .5em;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  font: 400 clamp(20px, 4.2cqmin, 36px)/1 var(--font-display);
+  color: var(--ink);
+  background: linear-gradient(#f6da93, var(--brass) 55%, #b78a30);
+  box-shadow: 0 4px 0 #77551a, 0 10px 22px rgba(0, 0, 0, .5);
+  transition: transform .1s, box-shadow .1s, filter .2s;
+}
+.go small {
+  margin-top: .45em;
+  font: 700 var(--fs-0)/1 var(--font-body);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.go:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #77551a, 0 4px 10px rgba(0, 0, 0, .5); }
+.go:disabled { filter: saturate(.25) brightness(.62); cursor: not-allowed; }
+
+/* ---------- narrow: stack each lane, roll button gets its own row ---------- */
+@container (max-width: 700px) {
+  .table {
+    --die: clamp(34px, min(15cqw, 9.5cqh), 110px);
+    --chip: clamp(40px, min(13cqw, 8cqh), 70px);
+  }
+  .lane {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "who call" "dice dice";
+    align-content: center;
+    row-gap: calc(var(--pad) * .7);
+    padding: 0 var(--pad);
+  }
+  .lane.you { grid-template-areas: "dice dice" "who call"; }
+  .who { grid-area: who; }
+  .call { grid-area: call; }
+  .dice { grid-area: dice; }
+  .mid { margin: calc(var(--pad) * .5) var(--pad); }
+  .controls { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "chips bet" "go go"; row-gap: calc(var(--pad) * .8); }
+  .chips { grid-area: chips; }
+  .bet { grid-area: bet; justify-content: flex-end; }
+  .go { grid-area: go; width: 100%; }
+}
+@container (max-width: 480px) {
+  .handno { display: none; }
+}
+/* ---------- short: drop the printed legend and role lines before anything clips ---------- */
+@container (max-height: 560px) {
+  .legend { display: none; }
+}
+@container (max-height: 430px) {
+  .role, .call small { display: none; }
+  .why { display: none; }
+}
+
+/* ---------- rules sheet ---------- */
+dialog {
+  width: min(540px, 92vw);
+  max-height: 90%;
+  padding: 0;
+  border: 1px solid rgba(226, 185, 100, .5);
+  border-radius: 18px;
+  background: #1f0a0c;
+  color: var(--ivory);
+  font-size: 17px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
+  -webkit-user-select: text;
+  user-select: text;
+}
+dialog::backdrop { background: rgba(10, 2, 3, .72); }
+.sheet { padding: 20px 22px 22px; display: grid; gap: 16px; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sheet h2 { margin: 0; font: 400 26px/1 var(--font-display); color: var(--brass); }
+.sheet .ghost { font-size: 15px; }
+.sheet dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: baseline; }
+.sheet dt { font: 400 15px/1.2 var(--font-display); color: var(--brass); white-space: nowrap; }
+.sheet dd { margin: 0; line-height: 1.3; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cube, .chip, .go { transition: none; }
+  .die.toss, .bank.up output, .bank.down output { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="table">
+
+    <header class="rail">
+      <h1>Cee-Lo <span class="han" lang="zh" aria-hidden="true">四五六</span></h1>
+      <p class="handno label">Hand <b id="hand">1</b></p>
+      <button class="ghost" id="rulesBtn" type="button">Rules</button>
+      <div class="bank" id="bankBox">
+        <span class="label">Bankroll</span>
+        <output id="bank">$1,000</output>
+      </div>
+    </header>
+
+    <main class="felt">
+      <section class="lane house idle" id="laneHouse" aria-label="House">
+        <div class="who">
+          <h2>House</h2>
+          <p class="role" id="roleHouse">Rolls to beat it</p>
+        </div>
+        <div class="dice" id="diceHouse" role="img" aria-label="House dice, not rolled yet"></div>
+        <div class="call" id="callHouse"><b>&nbsp;</b><small>Waiting</small></div>
+      </section>
+
+      <div class="mid">
+        <p class="status" id="status" role="status">Your dice first</p>
+        <p class="why" id="why">Set the point, then the house tries to beat it.</p>
+        <p class="legend" id="legend">4·5·6 wins · 1·2·3 loses · Trips beat points · High point takes it</p>
+      </div>
+
+      <section class="lane you idle" id="laneYou" aria-label="You">
+        <div class="who">
+          <h2>You</h2>
+          <p class="role" id="roleYou">Sets the point</p>
+        </div>
+        <div class="dice" id="diceYou" role="img" aria-label="Your dice, not rolled yet"></div>
+        <div class="call" id="callYou"><b>&nbsp;</b><small>Up first</small></div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div class="chips" role="group" aria-label="Add to your bet">
+        <button class="chip c10" id="chip10" type="button" data-v="10" aria-label="Add $10 to your bet">$10</button>
+        <button class="chip c100" id="chip100" type="button" data-v="100" aria-label="Add $100 to your bet">$100</button>
+        <button class="chip c1000" id="chip1000" type="button" data-v="1000" aria-label="Add $1,000 to your bet">$1K</button>
+      </div>
+      <div class="bet">
+        <div class="betline"><span class="label">Bet</span><output id="bet">$100</output></div>
+        <div class="betbtns">
+          <button class="ghost" id="clear" type="button">Clear</button>
+          <button class="ghost" id="allin" type="button">All in</button>
+        </div>
+      </div>
+      <button class="go" id="go" type="button"><span id="goMain">Roll</span><small id="goSub">You set the point</small></button>
+    </footer>
+
+  </div>
+</div>
+
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="sheet">
+    <header>
+      <h2 id="rulesTitle">House rules</h2>
+      <button class="ghost" id="rulesClose" type="button">Close</button>
+    </header>
+    <dl>
+      <dt>4·5·6</dt><dd>Wins the hand on the spot.</dd>
+      <dt>1·2·3</dt><dd>Loses the hand on the spot.</dd>
+      <dt>Trips</dt><dd>Three of a kind beats any point. Higher trips beat lower trips.</dd>
+      <dt>Point</dt><dd>A pair plus one odd die. The odd die is your point, and the higher point wins.</dd>
+      <dt>No score</dt><dd>Anything else. Roll again until the dice score.</dd>
+      <dt>Push</dt><dd>Same score on both sides. Your bet stays put and the same shooter goes first again.</dd>
+      <dt>Shooter</dt><dd>The winner of a hand rolls first and sets the point for the next one.</dd>
+      <dt>Pay</dt><dd>Even money. You win what you bet or lose what you bet.</dd>
+    </dl>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const START = 1000;
+  const SAVE_KEY = 'red-felt-cee-lo';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const fmt = n => '$' + n.toLocaleString('en-US');
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+
+  // Uniform integer 0..n-1 from the browser's crypto source.
+  const rnd = n => {
+    const limit = 256 - (256 % n);
+    const b = new Uint8Array(1);
+    do crypto.getRandomValues(b); while (b[0] >= limit);
+    return b[0] % n;
+  };
+  const d6 = () => rnd(6) + 1;
+
+  // ---------- rules ----------
+  function evaluate(dice) {
+    const s = [...dice].sort((a, b) => a - b);
+    const key = s.join('');
+    if (key === '456') return { kind: 'auto', win: true, label: '4·5·6' };
+    if (key === '123') return { kind: 'auto', win: false, label: '1·2·3' };
+    if (s[0] === s[2]) return { kind: 'trips', rank: 10 + s[0], label: 'Trip ' + s[0] + 's', verb: 'beat' };
+    if (s[0] === s[1]) return { kind: 'point', rank: s[2], label: 'Point ' + s[2], verb: 'beats' };
+    if (s[1] === s[2]) return { kind: 'point', rank: s[0], label: 'Point ' + s[0], verb: 'beats' };
+    return { kind: 'none' };
+  }
+
+  // ---------- state ----------
+  const state = { bank: START, bet: 100, shooter: 'you', hand: 1 };
+  let phase = 'bet';            // bet | play | broke
+  let turn = null;              // who is rolling during a hand
+  let busy = false;             // dice in the air
+  let hands = { you: null, house: null };
+
+  // Bankroll is remembered on this device only (browser storage). Nothing leaves the device.
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; }
+  }
+
+  // ---------- dice ----------
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const SHOW = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+
+  function aim(d, n) {
+    const [bx, by] = SHOW[n];
+    d.cube.style.transform =
+      `translateZ(calc(var(--die) * -0.5)) rotateX(${d.tx * 360 + bx}deg) rotateY(${d.ty * 360 + by}deg)`;
+  }
+  function buildDie(face) {
+    const el = document.createElement('div');
+    el.className = 'die';
+    const cube = document.createElement('div');
+    cube.className = 'cube';
+    for (let n = 1; n <= 6; n++) {
+      const f = document.createElement('div');
+      f.className = 'face f' + n;
+      for (let c = 0; c < 9; c++) {
+        const cell = document.createElement('span');
+        if (PIPS[n].includes(c)) cell.appendChild(document.createElement('i'));
+        f.appendChild(cell);
+      }
+      cube.appendChild(f);
+    }
+    el.appendChild(cube);
+    const d = { el, cube, tx: 0, ty: 0 };
+    aim(d, face);
+    return d;
+  }
+
+  const lanes = {};
+  for (const who of ['house', 'you']) {
+    const cap = who === 'you' ? 'You' : 'House';
+    const diceEl = $('dice' + cap);
+    const dice = [4, 5, 6].map(n => {
+      const d = buildDie(n);
+      diceEl.appendChild(d.el);
+      return d;
+    });
+    lanes[who] = { el: $('lane' + cap), diceEl, dice, call: $('call' + cap), role: $('role' + cap) };
+  }
+
+  function animate(who, values) {
+    const lane = lanes[who];
+    const from = who === 'you' ? 1 : -1;
+    lane.dice.forEach((d, i) => {
+      d.tx += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+      d.ty += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+      d.cube.style.transitionDelay = i * 70 + 'ms';
+      aim(d, values[i]);
+      d.el.style.setProperty('--tx', rnd(101) - 50 + '%');
+      d.el.style.setProperty('--ty', from * (150 + rnd(60)) + '%');
+      d.el.style.setProperty('--r0', rnd(141) - 70 + 'deg');
+      d.el.style.setProperty('--rz', rnd(21) - 10 + 'deg');
+      d.el.style.animationDelay = i * 70 + 'ms';
+      d.el.classList.remove('toss');
+      void d.el.offsetWidth;
+      d.el.classList.add('toss');
+    });
+    lane.diceEl.setAttribute('aria-label', (who === 'you' ? 'Your dice: ' : 'House dice: ') + values.join(', '));
+    return pause(reduced ? 80 : 1200);
+  }
+
+  // ---------- display ----------
+  const statusEl = $('status'), whyEl = $('why'), go = $('go');
+  const chips = [...document.querySelectorAll('.chip')];
+
+  function say(main, why, tone) {
+    statusEl.textContent = main;
+    statusEl.classList.toggle('win', tone === 'win');
+    whyEl.textContent = why;
+  }
+  function call(who, main, sub) {
+    const c = lanes[who].call;
+    c.firstElementChild.textContent = main || ' ';
+    c.lastElementChild.textContent = sub;
+  }
+
+  let shownBank = state.bank;
+  function showBank() {
+    const el = $('bank'), box = $('bankBox');
+    const from = shownBank, to = state.bank;
+    if (from === to) { el.textContent = fmt(to); return; }
+    shownBank = to;
+    box.classList.remove('up', 'down');
+    void box.offsetWidth;
+    box.classList.add(to > from ? 'up' : 'down');
+    if (reduced) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / 650);
+      const eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round((from + (to - from) * eased) / 10) * 10);
+      if (k < 1 && shownBank === to) requestAnimationFrame(step);
+      else if (shownBank === to) el.textContent = fmt(to);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function render() {
+    $('hand').textContent = state.hand;
+    $('bet').textContent = fmt(state.bet);
+    showBank();
+
+    for (const who of ['you', 'house']) {
+      const L = lanes[who];
+      const shooter = who === state.shooter;
+      L.role.textContent = shooter ? 'Sets the point' : 'Rolls to beat it';
+      L.el.classList.toggle('shooter', shooter);
+      L.el.classList.toggle('active', phase === 'play' ? turn === who : shooter);
+    }
+
+    const betting = phase === 'bet';
+    for (const c of chips) c.disabled = !betting || state.bet + Number(c.dataset.v) > state.bank;
+    $('clear').disabled = !betting || state.bet === 0;
+    $('allin').disabled = !betting || state.bet === state.bank;
+
+    let main = 'Roll', sub = '', off = false;
+    if (phase === 'broke') { main = 'Rebuy'; sub = 'Start over with ' + fmt(START); }
+    else if (phase === 'bet') {
+      if (state.bet <= 0) { sub = 'Place a bet first'; off = true; }
+      else if (state.shooter === 'you') sub = 'You set the point';
+      else { main = 'Play'; sub = 'House sets the point'; }
+    } else if (turn === 'house') { main = 'Wait'; sub = 'House is rolling'; off = true; }
+    else if (busy) { sub = 'Dice in the air'; off = true; }
+    else if (hands.house) sub = 'Beat ' + hands.house.label;
+    else sub = 'Set the point';
+    $('goMain').textContent = main;
+    $('goSub').textContent = sub;
+    go.disabled = off;
+
+    // Only save between hands, so closing mid-hand can't dodge a loss or lose a win.
+    if (phase !== 'play') save();
+  }
+
+  // ---------- one hand ----------
+  function startHand() {
+    phase = 'play';
+    hands = { you: null, house: null };
+    turn = state.shooter;
+    for (const who of ['you', 'house']) {
+      lanes[who].el.classList.add('idle');
+      lanes[who].el.classList.remove('won');
+      call(who, '', who === turn ? 'Up first' : 'Waiting');
+    }
+    if (turn === 'house') {
+      say('House rolls first', 'It sets the point. Then you roll to beat it.');
+      render();
+      pause(500).then(() => throwDice('house'));
+    } else {
+      throwDice('you');
+    }
+  }
+
+  async function throwDice(who) {
+    busy = true;
+    lanes[who].el.classList.remove('idle');
+    call(who, '', 'Rolling');
+    if (who === 'you') say('Dice in the air', hands.house ? 'You need better than ' + hands.house.label + '.' : 'Looking for a score.');
+    render();
+    const values = [d6(), d6(), d6()];
+    await animate(who, values);
+    busy = false;
+    resolve(who, values);
+  }
+
+  function resolve(who, values) {
+    const other = who === 'you' ? 'house' : 'you';
+    const ev = evaluate(values);
+    const shown = [...values].sort((a, b) => a - b).join(' · ');
+
+    if (ev.kind === 'none') {
+      call(who, 'No score', shown);
+      if (who === 'house') {
+        say('House rolled nothing', 'It rolls again.');
+        render();
+        pause(900).then(() => throwDice('house'));
+      } else {
+        say('No score. Roll again.', 'You need a pair, trips or 4·5·6.');
+        render();
+      }
+      return;
+    }
+
+    if (ev.kind === 'auto') {
+      call(who, ev.label, ev.win ? 'Automatic win' : 'Automatic loss');
+      settle(ev.win ? who : other, ev.label + (ev.win ? ' wins outright.' : ' loses outright.'));
+      return;
+    }
+
+    hands[who] = ev;
+    call(who, ev.label, shown);
+
+    if (!hands[other]) {
+      turn = other;
+      if (other === 'house') {
+        say('You set ' + ev.label, 'House rolls to beat it.');
+        render();
+        pause(1000).then(() => throwDice('house'));
+      } else {
+        say('House set ' + ev.label, 'Roll higher to take the hand.');
+        render();
+      }
+      return;
+    }
+
+    const mine = hands[who], theirs = hands[other];
+    if (mine.rank > theirs.rank) settle(who, `${mine.label} ${mine.verb} ${theirs.label.toLowerCase()}.`);
+    else if (mine.rank < theirs.rank) settle(other, `${theirs.label} ${theirs.verb} ${mine.label.toLowerCase()}.`);
+    else settle(null, mine.label + ' each.');
+  }
+
+  function settle(winner, why) {
+    const bet = state.bet;
+    turn = null;
+    phase = 'bet';
+    state.hand += 1;
+
+    if (winner === 'you') {
+      state.bank += bet;
+      state.shooter = 'you';
+      lanes.you.el.classList.add('won');
+      say('You win ' + fmt(bet), why + ' You set the point next.', 'win');
+    } else if (winner === 'house') {
+      state.bank -= bet;
+      state.shooter = 'house';
+      lanes.house.el.classList.add('won');
+      if (state.bank <= 0) {
+        state.bank = 0;
+        state.bet = 0;
+        phase = 'broke';
+        say('Tapped out', why + ' House took your last ' + fmt(bet) + '.');
+      } else {
+        say('House takes ' + fmt(bet), why + ' House sets the point next.');
+      }
+    } else {
+      const again = state.shooter === 'you' ? 'You set the point again.' : 'House sets the point again.';
+      say('Push', why + ' Your ' + fmt(bet) + ' stays put. ' + again);
+    }
+
+    if (phase === 'bet') state.bet = Math.min(state.bet, state.bank);
+    render();
+  }
+
+  // ---------- controls ----------
+  for (const c of chips) {
+    c.addEventListener('click', () => {
+      const v = Number(c.dataset.v);
+      if (phase !== 'bet' || state.bet + v > state.bank) return;
+      state.bet += v;
+      render();
+    });
+  }
+  $('clear').addEventListener('click', () => { if (phase === 'bet') { state.bet = 0; render(); } });
+  $('allin').addEventListener('click', () => { if (phase === 'bet') { state.bet = state.bank; render(); } });
+
+  go.addEventListener('click', () => {
+    if (busy) return;
+    if (phase === 'broke') {
+      state.bank = START;
+      state.bet = 100;
+      phase = 'bet';
+      say('Fresh ' + fmt(START), 'House won the last hand, so it sets the point.');
+      render();
+    } else if (phase === 'bet') {
+      if (state.bet > 0) startHand();
+    } else if (turn === 'you') {
+      throwDice('you');
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.code === 'Space' || e.key === 'Enter') && e.target === document.body && !$('rules').open) {
+      e.preventDefault();
+      go.click();
+    }
+  });
+
+  const rules = $('rules');
+  $('rulesBtn').addEventListener('click', () => rules.showModal());
+  $('rulesClose').addEventListener('click', () => rules.close());
+  rules.addEventListener('click', e => { if (e.target === rules) rules.close(); });
+
+  // ---------- boot (picks up the bankroll saved on this device, if any) ----------
+  function start(saved) {
+    if (saved && Number.isFinite(saved.bank) && saved.bank >= 0) {
+      state.bank = saved.bank;
+      state.bet = Math.max(0, Math.min(Number(saved.bet) || 0, state.bank));
+      state.shooter = saved.shooter === 'house' ? 'house' : 'you';
+      state.hand = Number(saved.hand) || 1;
+      shownBank = state.bank;
+      if (state.bank === 0) { phase = 'broke'; say('Tapped out', 'Rebuy to keep playing.'); }
+      else if (state.shooter === 'house') {
+        say('House rolls first', 'It sets the point. Then you roll to beat it.');
+        call('house', '', 'Up first');
+        call('you', '', 'Waiting');
+      }
+    }
+    render();
+  }
+  start(load());
+})();
+</script>
+</body>
+</html>
