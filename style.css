@@ -159,25 +159,32 @@ a:hover, a:focus-visible { color: var(--red); }
 
 .node[aria-expanded="false"] ~ ul { display: none; }
 
-/* Cee-Lo door: three dice (4-5-6) beside the top line of the tree. */
+/* Cee-Lo door: three dice (4-5-6) stacked two-over-one, beside the top line of the tree. */
 .dice {
-  display: inline-flex;
-  gap: 0.35em;
-  position: absolute;   /* pinned toward the right of the tree's top row; raise/lower "right" to slide it */
-  right: 12%;
-  top: -0.45em;      /* lifts the bigger dice so they centre on the line */
-  padding: 0.15rem 0.25rem;
+  position: absolute;
+  right: 12%;           /* slide left/right here */
+  top: -0.15rem;
+  display: block;
+  line-height: 0;
+  padding: 0.15rem;
   text-decoration: none;
 }
-.dice .die { width: 2.2em; height: 2.2em; display: block; transition: transform 0.15s; }
+.dice svg { width: 2.9rem; height: 2.9rem; display: block; overflow: visible; }
+.dice .die { transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
 .dice .die rect { fill: var(--off); }
 .dice .die circle { fill: var(--black); }
 .dice .die-red circle { fill: var(--red); }
-.dice:hover .die:nth-child(1), .dice:focus-visible .die:nth-child(1) { transform: rotate(-12deg) translateY(-1px); }
-.dice:hover .die:nth-child(2), .dice:focus-visible .die:nth-child(2) { transform: rotate(7deg) translateY(1px); }
-.dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-5deg); }
+.dice:hover .die:nth-child(1), .dice:focus-visible .die:nth-child(1) { transform: rotate(-10deg); }
+.dice:hover .die:nth-child(2), .dice:focus-visible .die:nth-child(2) { transform: rotate(8deg); }
+.dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-6deg); }
 .dice:hover .die rect, .dice:focus-visible .die rect { fill: var(--white); }
 .dice:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
+/* Phones: lift the dice into the gap between the flag and the tree, right corner,
+   so they never sit on top of the tree's text. */
+@media (max-width: 40rem) {
+  .dice { right: 0; top: -2.95rem; }
+  .dice svg { width: 2.4rem; height: 2.4rem; }
+}
 
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
 .label-note { color: var(--dim); font-style: italic; }
