@@ -195,14 +195,19 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 .lane.won .call b { color: var(--brass); }
 
+/* The call strip: a brighter red band across the middle of the table,
+   so the eye goes to what just happened and what to do next. */
 .mid {
-  margin: 0 calc(var(--pad) * 1.6);
-  padding: calc(var(--pad) * .55) 0;
+  margin: 0;
+  padding: calc(var(--pad) * .65) var(--pad);
   display: grid;
   justify-items: center;
   gap: .25em;
   text-align: center;
-  border-block: 1px dashed rgba(226, 185, 100, .32);
+  border-block: 1px dashed rgba(226, 185, 100, .6);
+  border-radius: clamp(4px, 1cqmin, 10px);
+  background: radial-gradient(130% 180% at 50% 50%, #c41c2b, #a01321 75%);
+  box-shadow: 0 0 calc(var(--pad) * 1.2) rgba(255, 70, 80, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .status {
   margin: 0;
@@ -217,7 +222,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   font-weight: 600;
   letter-spacing: .2em;
   text-transform: uppercase;
-  color: rgba(226, 185, 100, .78);
+  color: rgba(240, 205, 130, .95);
   text-wrap: balance;
 }
 
@@ -369,7 +374,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .who { grid-area: who; }
   .call { grid-area: call; }
   .dice { grid-area: dice; }
-  .mid { margin: calc(var(--pad) * .5) var(--pad); }
+  .mid { margin: calc(var(--pad) * .5) 0; }
   .controls { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "chips bet" "go go"; row-gap: calc(var(--pad) * .8); }
   .chips { grid-area: chips; }
   .bet { grid-area: bet; justify-content: flex-end; }
