@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#170809">
-<title>Red Felt Cee-Lo</title>
+<title>Cee-Lo 四五六</title>
+<meta name="apple-mobile-web-app-title" content="Cee-Lo 四五六">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bungee&display=swap" rel="stylesheet">
@@ -467,7 +468,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         <button class="chip c1000" id="chip1000" type="button" data-v="1000" aria-label="Add $1,000 to your bet">$1K</button>
       </div>
       <div class="bet">
-        <div class="betline"><span class="label">Bet</span><output id="bet">$100</output></div>
+        <div class="betline"><span class="label" id="betLabel">Bet</span><output id="bet">$100</output></div>
         <div class="betbtns">
           <button class="ghost" id="clear" type="button">Clear</button>
           <button class="ghost" id="allin" type="button">All in</button>
@@ -491,7 +492,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       <dt>Trips</dt><dd>Three of a kind beats any point. Higher trips beat lower trips.</dd>
       <dt>Point</dt><dd>A pair plus one odd die. The odd die is your point, and the higher point wins.</dd>
       <dt>No score</dt><dd>Anything else. Roll again until the dice score.</dd>
-      <dt>Push</dt><dd>Same score on both sides. Your bet stays put and the same shooter goes first again.</dd>
+      <dt>Push</dt><dd>Same score on both sides. Your bet stays in the pot and another bet the same size goes in. The bet is locked until someone wins. If you can't cover it, you're all in.</dd>
       <dt>Shooter</dt><dd>The winner of a hand rolls first and sets the point for the next one.</dd>
       <dt>Pay</dt><dd>Even money. You win what you bet or lose what you bet.</dd>
     </dl>
@@ -531,7 +532,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   }
 
   // ---------- state ----------
-  const state = { bank: START, bet: 100, shooter: 'you', hand: 1 };
+  const state = { bank: START, bet: 100, shooter: 'you', hand: 1, base: 100, locked: false };
   let phase = 'bet';            // bet | play | broke
   let turn = null;              // who is rolling during a hand
   let busy = false;             // dice in the air
@@ -657,7 +658,9 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       L.el.classList.toggle('active', phase === 'play' ? turn === who : shooter);
     }
 
-    const betting = phase === 'bet';
+    // After a push the bet is locked until someone wins: no chips, no Clear, no All in.
+    const betting = phase === 'bet' && !state.locked;
+    $('betLabel').textContent = state.locked ? 'Pot' : 'Bet';
     for (const c of chips) c.disabled = !betting || state.bet + Number(c.dataset.v) > state.bank;
     $('clear').disabled = !betting || state.bet === 0;
     $('allin').disabled = !betting || state.bet === state.bank;
@@ -666,8 +669,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     if (phase === 'broke') { main = 'Rebuy'; sub = 'Start over with ' + fmt(START); }
     else if (phase === 'bet') {
       if (state.bet <= 0) { sub = 'Place a bet first'; off = true; }
-      else if (state.shooter === 'you') sub = 'You set the point';
-      else { main = 'Play'; sub = 'House sets the point'; }
+      else if (state.shooter === 'you') sub = state.locked ? fmt(state.bet) + ' riding' : 'You set the point';
+      else { main = 'Play'; sub = state.locked ? fmt(state.bet) + ' riding' : 'House sets the point'; }
     } else if (turn === 'house') { main = 'Wait'; sub = 'House is rolling'; off = true; }
     else if (busy) { sub = 'Dice in the air'; off = true; }
     else if (hands.house) sub = 'Beat ' + hands.house.label;
@@ -759,6 +762,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
   function settle(winner, why) {
     const bet = state.bet;
+    const rate = state.locked ? state.base : bet;   // the single-bet rate this streak started at
     turn = null;
     phase = 'bet';
     state.hand += 1;
@@ -781,11 +785,24 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         say('House takes ' + fmt(bet), why + ' House sets the point next.');
       }
     } else {
+      // Push: the pot stays, another bet at the same rate goes in, and the bet locks until someone wins.
+      // If the bankroll can't cover the extra bet, the player is all in.
       const again = state.shooter === 'you' ? 'You set the point again.' : 'House sets the point again.';
-      say('Push', why + ' Your ' + fmt(bet) + ' stays put. ' + again);
+      const next = Math.min(bet + rate, state.bank);
+      state.base = rate;
+      state.locked = true;
+      state.bet = next;
+      const pot = next === bet ? " You're all in. " + fmt(next) + ' rides. '
+        : next < bet + rate ? " You can't cover another " + fmt(rate) + ", so you're all in. " + fmt(next) + ' rides. '
+        : ' Another ' + fmt(rate) + ' goes in. ' + fmt(next) + ' rides. ';
+      say('Push', why + pot + again);
+      render();
+      return;
     }
 
-    if (phase === 'bet') state.bet = Math.min(state.bet, state.bank);
+    // Someone won: the streak is over and the bet drops back to the single rate.
+    state.locked = false;
+    if (phase === 'bet') state.bet = Math.min(rate, state.bank);
     render();
   }
 
@@ -806,6 +823,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     if (phase === 'broke') {
       state.bank = START;
       state.bet = 100;
+      state.base = 100;
+      state.locked = false;
       phase = 'bet';
       say('Fresh ' + fmt(START), 'House won the last hand, so it sets the point.');
       render();
@@ -835,6 +854,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.bet = Math.max(0, Math.min(Number(saved.bet) || 0, state.bank));
       state.shooter = saved.shooter === 'house' ? 'house' : 'you';
       state.hand = Number(saved.hand) || 1;
+      state.locked = !!saved.locked && state.bet > 0;
+      state.base = Math.max(0, Math.min(Number(saved.base) || state.bet, state.bet));
       shownBank = state.bank;
       if (state.bank === 0) { phase = 'broke'; say('Tapped out', 'Rebuy to keep playing.'); }
       else if (state.shooter === 'house') {
