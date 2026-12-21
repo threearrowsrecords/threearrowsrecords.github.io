@@ -316,6 +316,7 @@ a.ghost { color: var(--ivory); text-decoration: none; }
 .f3 { transform: rotateX(90deg) translateZ(calc(var(--die) * .5)); }
 .f4 { transform: rotateX(-90deg) translateZ(calc(var(--die) * .5)); }
 
+.dice.one .die:nth-child(n+2) { visibility: hidden; }
 .die.toss { animation: toss 1s cubic-bezier(.25, .6, .3, 1) both; }
 @keyframes toss {
   0%   { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--r0)); }
@@ -588,7 +589,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       <dt>Point</dt><dd>A pair plus one odd die. The odd die is your point, and the higher point wins.</dd>
       <dt>No score</dt><dd>Anything else. Roll again until the dice score.</dd>
       <dt>Push</dt><dd>Same score on both sides. Your bet stays in the pot and another bet the same size goes in. The bet is locked until someone wins. If you can't cover it, you're all in.</dd>
-      <dt>Shooter</dt><dd>The winner of a hand rolls first and sets the point for the next one.</dd>
+      <dt>Shooter</dt><dd>To start, you and the house each roll one die. Low die sets the point. After that, the winner of a hand rolls first and sets the point for the next one.</dd>
       <dt>Pay</dt><dd>Even money. You win what you bet or lose what you bet.</dd>
     </dl>
   </div>
@@ -627,8 +628,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   }
 
   // ---------- state ----------
-  const state = { bank: START, bet: 100, shooter: 'you', hand: 1, base: 100, locked: false, racked: 0 };
-  let phase = 'bet';            // bet | play | broke
+  const state = { bank: START, bet: 100, shooter: 'you', hand: 1, base: 100, locked: false, racked: 0, ready: false };
+  let phase = 'bet';            // rolloff | bet | play | broke
   let turn = null;              // who is rolling during a hand
   let busy = false;             // dice in the air
   let hands = { you: null, house: null };
@@ -704,6 +705,26 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     return pause(reduced ? 80 : 1200);
   }
 
+  // The opening roll-off: one die, tossed like the others.
+  function animateOne(who, v) {
+    const lane = lanes[who], d = lane.dice[0];
+    const from = who === 'you' ? 1 : -1;
+    d.tx += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+    d.ty += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+    d.cube.style.transitionDelay = '0ms';
+    aim(d, v);
+    d.el.style.setProperty('--tx', rnd(101) - 50 + '%');
+    d.el.style.setProperty('--ty', from * (150 + rnd(60)) + '%');
+    d.el.style.setProperty('--r0', rnd(141) - 70 + 'deg');
+    d.el.style.setProperty('--rz', rnd(21) - 10 + 'deg');
+    d.el.style.animationDelay = '0ms';
+    d.el.classList.remove('toss');
+    void d.el.offsetWidth;
+    d.el.classList.add('toss');
+    lane.diceEl.setAttribute('aria-label', (who === 'you' ? 'Your die: ' : 'House die: ') + v);
+    return pause(reduced ? 80 : 1200);
+  }
+
   // ---------- display ----------
   const statusEl = $('status'), whyEl = $('why'), go = $('go');
   const chips = [...document.querySelectorAll('.chip')];
@@ -748,6 +769,12 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     for (const who of ['you', 'house']) {
       const L = lanes[who];
       const shooter = who === state.shooter;
+      if (phase === 'rolloff') {
+        L.role.textContent = 'Rolls one die';
+        L.el.classList.remove('shooter');
+        L.el.classList.toggle('active', who === 'you');
+        continue;
+      }
       L.role.textContent = shooter ? 'Sets the point' : 'Rolls to beat it';
       L.el.classList.toggle('shooter', shooter);
       L.el.classList.toggle('active', phase === 'play' ? turn === who : shooter);
@@ -762,6 +789,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
     let main = 'Roll', sub = '', off = false;
     if (phase === 'broke') { main = 'Rebuy'; sub = 'Start over with ' + fmt(START); }
+    else if (phase === 'rolloff') { sub = busy ? 'Die in the air' : 'One die. Low sets the point'; off = busy; }
     else if (phase === 'bet') {
       if (state.bet <= 0) { sub = 'Place a bet first'; off = true; }
       else if (state.shooter === 'you') sub = state.locked ? fmt(state.bet) + ' riding' : 'You set the point';
@@ -963,9 +991,50 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       .then(() => syncPot());                                                    // then the next hand's bet goes down
   }
 
+  // ---------- the roll-off: one die each, low die sets the point ----------
+  function beginRolloff(main) {
+    phase = 'rolloff';
+    turn = null;
+    state.ready = false;
+    hands = { you: null, house: null };
+    for (const who of ['you', 'house']) {
+      lanes[who].diceEl.classList.add('one');
+      lanes[who].el.classList.add('idle');
+      lanes[who].el.classList.remove('won');
+      call(who, '', who === 'you' ? 'Up first' : 'Waiting');
+    }
+    say(main || 'Roll for the point', 'One die each. Low die sets the point.');
+    render();
+  }
+
+  async function rollOff() {
+    busy = true;
+    const y = d6(), h = d6();
+    lanes.you.el.classList.remove('idle');
+    call('you', '', 'Rolling');
+    say('Die in the air', 'Low die sets the point.');
+    render();
+    await animateOne('you', y);
+    call('you', String(y), 'One die');
+    lanes.house.el.classList.remove('idle');
+    call('house', '', 'Rolling');
+    await pause(reduced ? 0 : 300);
+    await animateOne('house', h);
+    call('house', String(h), 'One die');
+    busy = false;
+    if (y === h) { say('Tie on ' + y, 'Both roll again.'); render(); return; }
+    state.shooter = y < h ? 'you' : 'house';
+    state.ready = true;
+    phase = 'bet';
+    if (y < h) say('You rolled low', 'You set the point. Place your bet.', 'win');
+    else say('House rolled low', 'House sets the point. Place your bet.');
+    render();
+  }
+
   // ---------- one hand ----------
   function startHand() {
     phase = 'play';
+    for (const who of ['you', 'house']) lanes[who].diceEl.classList.remove('one');
     hands = { you: null, house: null };
     turn = state.shooter;
     for (const who of ['you', 'house']) {
@@ -1110,9 +1179,10 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.racked = 0;
       state.locked = false;
       phase = 'bet';
-      say('Fresh ' + fmt(START), 'House won the last hand, so it sets the point.');
-      render();
       syncPot();
+      beginRolloff('Fresh ' + fmt(START));
+    } else if (phase === 'rolloff') {
+      if (!busy) rollOff();
     } else if (phase === 'bet') {
       if (state.bet > 0) startHand();
     } else if (turn === 'you') {
@@ -1142,6 +1212,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.locked = !!saved.locked && state.bet > 0;
       state.racked = Math.max(0, Number(saved.racked) || 0);
       state.base = Math.max(0, Math.min(Number(saved.base) || state.bet, state.bet));
+      state.ready = saved.ready !== false;
       shownBank = state.bank;
       if (state.bank === 0) { phase = 'broke'; say('Tapped out', 'Rebuy to keep playing.'); }
       else if (state.shooter === 'house') {
@@ -1152,6 +1223,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     }
     render();
     syncPot({ instant: true });
+    if (phase !== 'broke' && !state.ready) beginRolloff();
   }
   start(load());
 })();
