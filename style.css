@@ -290,3 +290,5 @@ a:hover, a:focus-visible { color: var(--red); }
   .tree ul ul > li:has(> .node-art)::before { top: 2rem; }
   .tree ul ul > li:has(> .leaf-art)::before { top: 4rem; }
 }
+/* Stacked release: cover big and centered on top, songs below in the same column. */
+.release.stacked { grid-template-columns: minmax(0, 36rem); justify-content: center; gap: 2.5rem; }
