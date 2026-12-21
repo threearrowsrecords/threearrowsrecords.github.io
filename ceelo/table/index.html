@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#170809">
+<title>Cee-Lo 四五六 · Table</title>
+<meta name="apple-mobile-web-app-title" content="Cee-Lo Table">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+/* Cee-Lo table: 2 to 4 friends, one pot. Same red felt as the solo game.
+   Layout: dark rail on top (table code), felt with one row per player and the pot strip, dark rail below (your move). */
+:root {
+  --felt: #7d0d18; --felt-deep: #3a0407; --rail: #170809; --brass: #e2b964; --ivory: #f5ecd9; --ink: #1b1113; --pip-red: #c4162a;
+  --font-display: "Bungee", "Arial Black", Impact, sans-serif;
+  --font-body: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--rail); color: var(--ivory); font: 500 18px/1.25 var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { touch-action: manipulation; cursor: pointer; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-width: 760px; margin: 0 auto; }
+.label { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
+
+.rail { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: linear-gradient(#2a1113, var(--rail)); border-bottom: 1px solid rgba(226, 185, 100, .4); }
+.rail h1 { margin: 0; font: 400 22px/1 var(--font-display); color: var(--brass); white-space: nowrap; }
+.rail h1 span { font: 600 .5em/1 var(--font-body); letter-spacing: .2em; color: rgba(226, 185, 100, .7); margin-left: .4em; }
+.code { margin-left: auto; text-align: right; line-height: 1; }
+.code b { display: block; margin-top: 3px; font: 400 20px/1 var(--font-display); letter-spacing: .08em; }
+.ghost { background: none; border: 1px solid rgba(245, 236, 217, .38); border-radius: 999px; padding: .25em .9em .3em; font-size: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--ivory); white-space: nowrap; }
+.ghost:hover:not(:disabled) { border-color: var(--brass); color: var(--brass); }
+.ghost:disabled { opacity: .35; cursor: not-allowed; }
+
+.felt { position: relative; min-height: 0; overflow: auto; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
+  background: radial-gradient(120% 85% at 50% 40%, rgba(255, 96, 96, .15), transparent 62%), linear-gradient(var(--felt), var(--felt-deep) 160%); }
+
+/* ---------- front door ---------- */
+.door { display: grid; gap: 16px; max-width: 420px; width: 100%; margin: 4vh auto 0; }
+.door h2 { margin: 0; font: 400 26px/1.1 var(--font-display); }
+.door p { margin: 0; }
+.field { display: grid; gap: 6px; }
+.field input, .row input { width: 100%; padding: .55em .7em; border-radius: 10px; border: 1px solid rgba(226, 185, 100, .5); background: rgba(0, 0, 0, .35); font-size: 20px; font-weight: 600; }
+.row { display: flex; gap: 10px; }
+.row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .12em; }
+.or { text-align: center; color: rgba(245, 236, 217, .6); }
+
+/* ---------- seats ---------- */
+.seat { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
+  border: 1px solid rgba(226, 185, 100, .22); background: rgba(0, 0, 0, .16); position: relative; overflow: hidden; }
+.seat.turn { border-color: var(--brass); background: rgba(255, 90, 100, .14); }
+.seat.won { border-color: var(--brass); box-shadow: 0 0 18px rgba(226, 185, 100, .35); }
+.seat.dim { opacity: .5; }
+.who b { display: block; font: 400 19px/1.1 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { display: block; margin-top: 3px; font-size: 15px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: rgba(245, 236, 217, .8); }
+.who i { font-style: normal; color: var(--brass); margin-left: .5em; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.dice { display: flex; gap: 6px; min-height: 44px; align-items: center; }
+.d { width: 44px; height: 44px; padding: 6px; border-radius: 9px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  background: radial-gradient(circle at 30% 24%, #fffaf0, var(--ivory) 55%, #d6c9ae); box-shadow: 0 3px 6px rgba(0, 0, 0, .45); }
+.d span { display: grid; place-items: center; }
+.d i { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+.d.v1 i { width: 150%; }
+.d.v1 i, .d.v4 i { background: var(--pip-red); }
+.d.blank { background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1px rgba(245, 236, 217, .18); }
+.d.shake { animation: shake .9s cubic-bezier(.3, .6, .3, 1); }
+.d.shake:nth-child(2) { animation-delay: .05s; } .d.shake:nth-child(3) { animation-delay: .1s; }
+@keyframes shake { 0% { transform: translateY(-26px) rotate(-40deg) scale(1.2); } 55% { transform: translateY(0) rotate(12deg); } 75% { transform: translateY(-5px) rotate(-5deg); } 100% { transform: none; } }
+.call { text-align: right; font: 400 17px/1.1 var(--font-display); }
+.call small { display: block; margin-top: 3px; font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
+.seat.won .call { color: var(--brass); }
+.clock { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--brass); transform-origin: left; }
+
+/* ---------- pot strip ---------- */
+.mid { order: 0; padding: 10px 12px; text-align: center; border-block: 1px dashed rgba(226, 185, 100, .4); border-radius: 8px;
+  background: radial-gradient(120% 200% at 50% 50%, rgba(255, 90, 100, .13), rgba(255, 90, 100, .06) 80%); }
+.pot { font: 700 13px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
+.pot b { color: var(--ivory); font: 400 22px/1 var(--font-display); letter-spacing: 0; margin-left: .3em; font-variant-numeric: tabular-nums; }
+.status { margin: 6px 0 0; font: 400 21px/1.1 var(--font-display); text-wrap: balance; }
+.status.win { color: var(--brass); }
+.why { margin: 4px 0 0; text-wrap: balance; }
+
+/* ---------- your move ---------- */
+.controls { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(var(--rail), #2a1113); border-top: 1px solid rgba(226, 185, 100, .4); display: grid; gap: 10px; }
+.note { margin: 0; text-align: center; color: rgba(245, 236, 217, .8); }
+.go { width: 100%; padding: .45em 1em .5em; border: 0; border-radius: 14px; font: 400 26px/1 var(--font-display); color: var(--ink);
+  background: linear-gradient(#f6da93, var(--brass) 55%, #b78a30); box-shadow: 0 4px 0 #77551a, 0 10px 22px rgba(0, 0, 0, .5); }
+.go small { display: block; margin-top: .4em; font: 700 13px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+.go:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #77551a; }
+.go:disabled { filter: saturate(.25) brightness(.62); cursor: not-allowed; }
+.pair { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.go.plain { background: none; color: var(--ivory); border: 1px solid rgba(245, 236, 217, .4); box-shadow: none; font-size: 18px; }
+.betrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.betrow output { font: 400 26px/1 var(--font-display); min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.chipbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; font: 400 13px/1 var(--font-display); color: var(--t, #fff);
+  background: radial-gradient(circle, var(--c) 0 56%, transparent 57%), repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(0, 0, 0, .28); }
+.chipbtn:disabled { filter: grayscale(.7) brightness(.5); cursor: not-allowed; }
+.c10 { --c: #1e4c9e; } .c100 { --c: #17161a; } .c1000 { --c: #d19a22; --t: #1b1113; }
+.banner { margin: 0; padding: 6px 10px; text-align: center; background: #5a3a00; color: #ffe7a8; font-weight: 600; border-radius: 8px; }
+
+@media (max-width: 420px) {
+  .d { width: 34px; height: 34px; padding: 5px; border-radius: 7px; }
+  .dice { gap: 4px; min-height: 34px; }
+  .who b { font-size: 16px; } .call { font-size: 14px; }
+  .seat { padding: 7px 9px; gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .d.shake { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="rail">
+    <h1>Cee-Lo<span lang="zh" aria-hidden="true">四五六</span></h1>
+    <a class="ghost" href="../" id="leave">Solo</a>
+    <div class="code" id="codeBox" hidden><span class="label">Table</span><b id="code"></b></div>
+  </header>
+
+  <main class="felt" id="felt">
+    <!-- front door: pick a name, start a table or join one -->
+    <section class="door" id="door">
+      <h2>Play your friends</h2>
+      <p>Two to four players, one pot. Start a table and text the link, or join one with its code.</p>
+      <label class="field"><span class="label">Your name</span><input id="name" maxlength="12" autocomplete="nickname" placeholder="Name"></label>
+      <button class="go" id="startTable" type="button">Start a table<small>You get a link to share</small></button>
+      <p class="or">or</p>
+      <div class="row"><input id="joinCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Table code"><button class="ghost" id="joinBtn" type="button">Join</button></div>
+      <p class="banner" id="doorMsg" hidden></p>
+    </section>
+
+    <p class="banner" id="netMsg" hidden></p>
+    <div id="seats" hidden></div>
+    <section class="mid" id="mid" hidden>
+      <div class="pot">Pot<b id="pot">$0</b></div>
+      <p class="status" id="status" role="status"></p>
+      <p class="why" id="why"></p>
+    </section>
+  </main>
+
+  <footer class="controls" id="controls" hidden></footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const fmt = n => '$' + Number(n).toLocaleString('en-US');
+  const params = new URLSearchParams(location.search);
+  const LOCAL = params.get('net') === 'local';          // test mode: tabs on one machine talk directly
+  const T = { ANTE: 15000, ROLL: 15000, BET: 30000, SHOW: 3800, START: 1000, MAX: 4 };
+  if (LOCAL && params.get('fast')) { T.ANTE = 2500; T.ROLL = 2500; T.BET = 3000; T.SHOW = 1200; }
+
+  const rnd = n => { const lim = 256 - (256 % n), b = new Uint8Array(1); do crypto.getRandomValues(b); while (b[0] >= lim); return b[0] % n; };
+  const d6 = () => (window.__dice && window.__dice.length ? window.__dice.shift() : rnd(6) + 1);
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // ---------- who am I ----------
+  const me = { id: store.get('ceelo-pid') || Math.random().toString(36).slice(2, 10), name: store.get('ceelo-name') || '' };
+  if (params.get('pid')) me.id = params.get('pid');     // test hook
+  if (params.get('nm')) me.name = params.get('nm');      // test hook
+  store.set('ceelo-pid', me.id);
+  $('name').value = me.name;
+
+  // ---------- rules of the dice (same as solo) ----------
+  function evaluate(dice) {
+    const s = [...dice].sort((a, b) => a - b), key = s.join('');
+    if (key === '456') return { kind: 'auto', win: true, label: '4·5·6' };
+    if (key === '123') return { kind: 'auto', win: false, label: '1·2·3' };
+    if (s[0] === s[2]) return { kind: 'score', rank: 10 + s[0], label: 'Trip ' + s[0] };
+    if (s[0] === s[1]) return { kind: 'score', rank: s[2], label: 'Point ' + s[2] };
+    if (s[1] === s[2]) return { kind: 'score', rank: s[0], label: 'Point ' + s[0] };
+    return { kind: 'none' };
+  }
+
+  // ---------- the wire ----------
+  // Messages go through a free public relay. Room codes end in a digit that picks which relay,
+  // so everyone at a table lands on the same one. Nothing personal is sent: names, bets, dice.
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  function loadMqtt() {
+    return new Promise((ok, no) => {
+      if (window.mqtt) return ok();
+      const tryLoad = (srcs) => { if (!srcs.length) return no(new Error('lib'));
+        const s = document.createElement('script'); s.src = srcs[0]; s.onload = () => (window.mqtt ? ok() : tryLoad(srcs.slice(1))); s.onerror = () => tryLoad(srcs.slice(1)); document.head.appendChild(s); };
+      tryLoad(['https://unpkg.com/mqtt/dist/mqtt.min.js', 'https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js']);
+    });
+  }
+  // net.open(code, isHost, onMessage, onStatus) -> { send(msg), close() }
+  async function openNet(code, isHost, onMsg, onStatus) {
+    const up = '3ar-ceelo/1/' + code + '/up', down = '3ar-ceelo/1/' + code + '/down';
+    const mine = isHost ? up : down, theirs = isHost ? down : up;
+    if (LOCAL) {
+      const ch = new BroadcastChannel('ceelo-' + code);
+      ch.onmessage = e => { if (e.data.topic === mine) onMsg(e.data.m); };
+      setTimeout(() => onStatus('on'), 0);
+      return { send: m => ch.postMessage({ topic: theirs, m }), close: () => ch.close() };
+    }
+    await loadMqtt();
+    const url = BROKERS[Number(code.slice(-1)) % BROKERS.length];
+    const c = window.mqtt.connect(url, { clientId: 'ceelo_' + me.id + '_' + Math.random().toString(16).slice(2, 8), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 9000 });
+    c.on('connect', () => { c.subscribe(mine); onStatus('on'); });
+    c.on('reconnect', () => onStatus('retry'));
+    c.on('offline', () => onStatus('off'));
+    c.on('error', () => onStatus('off'));
+    c.on('message', (t, payload) => { try { onMsg(JSON.parse(payload.toString())); } catch (e) {} });
+    return { send: m => { try { c.publish(theirs, JSON.stringify(m)); } catch (e) {} }, close: () => c.end(true) };
+  }
+
+  // ---------- table state ----------
+  let S = null;                 // the table, as the host last described it
+  let isHost = false, net = null, code = '';
+  let until = 0;                // local time the current clock runs out
+  let lastHeard = 0, shownRoll = 0, myBet = 0, betKey = -1;
+  const P = id => S.players.find(p => p.id === id);
+  const nameOf = id => (P(id) ? P(id).name : 'Someone');
+
+  // ====================== HOST: runs the game ======================
+  let timer = null;
+  const arm = (ms, fn) => { clearTimeout(timer); S.until = ms ? Date.now() + ms : 0; timer = ms ? setTimeout(fn, ms) : null; };
+  const later = (ms, fn) => { clearTimeout(timer); S.until = 0; S.busy = true; timer = setTimeout(() => { S.busy = false; fn(); }, ms); };
+  function say(msg, why, win) { S.msg = msg; S.why = why || ''; S.winMsg = !!win; }
+  function sendState() {
+    S.n = (S.n || 0) + 1;
+    S.left = S.until ? Math.max(0, S.until - Date.now()) : 0;
+    store.set('ceelo-table-' + code, JSON.stringify(S));
+    if (net) net.send({ t: 'state', s: S });
+    take(S);
+  }
+  const step = () => { S.k++; sendState(); };
+
+  function hostNew() {
+    S = { code, k: 0, n: 0, phase: 'lobby', players: [], setter: null, bet: 0, base: 0, pot: 0, turn: null, queue: [], cands: [], msg: '', why: '', until: 0, roll: null, rollN: 0, hand: 0, cap: 0 };
+    seat(me.id, me.name);
+    say('Waiting for players', 'Share the link. You can start with two.');
+  }
+  function seat(id, name) {
+    let p = P(id);
+    if (p) { p.name = name || p.name; p.seen = Date.now(); return p; }
+    if (S.players.length >= T.MAX) return null;
+    p = { id, name: (name || 'Player').slice(0, 12), stack: T.START, in: false, out: false, put: 0, dec: null, dice: null, die: null, ev: null, label: '', seen: Date.now() };
+    S.players.push(p);
+    return p;
+  }
+  function hostMsg(m) {
+    if (!S) return;
+    if (m.t === 'hi') {
+      const had = !!P(m.id), p = seat(m.id, m.name);
+      if (!p) { net.send({ t: 'full', to: m.id }); return; }
+      if (!had) { if (S.phase === 'lobby') say('Waiting for players', S.players.length + ' at the table. Start when you are ready.'); sendState(); }
+      else if (m.n !== S.n) sendState();                 // they are behind: catch them up
+      return;
+    }
+    if (m.t === 'act') act(m.id, m.a, m.v, m.k);
+  }
+  function act(id, a, v, k) {
+    const p = P(id);
+    if (!p || S.busy || k !== S.k) return;
+    if (a === 'start' && id === me.id && S.phase === 'lobby' && S.players.length >= 2) return startGame();
+    if (a === 'roll' && S.phase === 'rolloff' && S.cands.includes(id) && p.die == null) {
+      p.die = d6(); S.roll = { pid: id, n: ++S.rollN };
+      if (S.cands.every(c => P(c).die != null)) return later(1400, endRolloff), sendState();
+      return sendState();
+    }
+    if (a === 'bet' && S.phase === 'bet' && id === S.setter) return confirmBet(v);
+    if (S.phase === 'ante' && !p.in && p.dec == null) {
+      if (a === 'ante') { ante(p); p.dec = 'in'; }
+      else if (a === 'sit') { p.dec = 'out'; p.label = 'Sat out'; }
+      else return;
+      if (S.players.every(q => q.in || q.dec)) return closeAnte();
+      return sendState();
+    }
+    if (a === 'roll' && S.phase === 'roll' && id === S.turn) return rollFor(p);
+  }
+  function ante(p) { const a = Math.min(S.base, p.stack); p.stack -= a; p.put += a; S.pot += a; p.in = true; p.label = 'In'; }
+
+  function startGame() {
+    S.players.forEach(p => { p.stack = T.START; });
+    S.hand = 0;
+    rolloff(S.players.map(p => p.id), 'Roll one die', 'Lowest die sets the first bet and the point.');
+  }
+  function rolloff(ids, msg, why) {
+    S.phase = 'rolloff'; S.cands = ids; S.pot = 0; S.turn = null;
+    S.players.forEach(p => { p.die = null; p.dice = null; p.ev = null; p.in = false; p.out = false; p.put = 0; p.dec = null; p.label = ids.includes(p.id) ? '' : 'Waiting'; });
+    say(msg, why);
+    arm(T.ROLL, endRolloff); step();
+  }
+  function endRolloff() {
+    const rolled = S.cands.filter(id => P(id) && P(id).die != null);
+    if (!rolled.length) { S.setter = S.players[0].id; return beginBet(); }
+    const low = Math.min(...rolled.map(id => P(id).die)), tied = rolled.filter(id => P(id).die === low);
+    if (tied.length > 1) { say('Tie for low', tied.map(nameOf).join(' and ') + ' roll again.'); later(1800, () => rolloff(tied, 'Roll again', 'Lowest die sets the first bet and the point.')); return step(); }
+    S.setter = tied[0];
+    P(tied[0]).label = 'Low die';
+    say(nameOf(tied[0]) + ' rolled low', 'They set the bet and the point.');
+    later(2000, beginBet); step();
+  }
+  function beginBet() {
+    // drop anyone who has been gone a while, and top up anyone who is broke
+    const now = Date.now();
+    S.players = S.players.filter(p => p.id === me.id || now - p.seen < 45000);
+    if (S.players.length < 2) { S.phase = 'lobby'; S.setter = null; say('Waiting for players', 'You need at least two to play.'); arm(0); return step(); }
+    if (!P(S.setter)) S.setter = S.players[0].id;
+    S.players.forEach(p => { if (p.stack <= 0) { p.stack = T.START; p.rebuy = true; } else p.rebuy = false; p.in = false; p.out = false; p.put = 0; p.dec = null; p.dice = null; p.die = null; p.ev = null; p.label = p.rebuy ? 'Fresh ' + fmt(T.START) : ''; });
+    S.phase = 'bet'; S.pot = 0; S.turn = null; S.win = null;
+    S.cap = Math.min(...S.players.map(p => p.stack));          // nobody gets priced out: no side pots yet
+    S.bet = Math.min(S.base || 100, S.cap);
+    say(nameOf(S.setter) + ' sets the bet', 'Up to ' + fmt(S.cap) + ', the shortest stack at the table.');
+    arm(T.BET, () => confirmBet(S.bet)); step();
+  }
+  function confirmBet(v) {
+    v = Math.round(Number(v) / 10) * 10;
+    if (!(v >= 10)) v = 10;
+    v = Math.min(v, S.cap);
+    S.bet = S.base = v; S.hand++;
+    const s = P(S.setter); ante(s); s.dec = 'in'; s.label = 'Set ' + fmt(v);
+    beginAnte();
+  }
+  function beginAnte() {
+    S.phase = 'ante'; S.turn = null;
+    const two = S.players.length === 2;
+    say('Ante up: ' + fmt(S.base), two ? 'Match the bet to play the hand.' : 'Fifteen seconds to get in, or you sit this one out.');
+    if (S.players.every(q => q.in || q.dec)) return closeAnte();
+    arm(two ? 0 : T.ANTE, closeAnte); step();
+  }
+  function closeAnte() {
+    S.players.forEach(p => { if (!p.in && !p.dec) { p.dec = 'out'; p.label = 'Sat out'; } });
+    const ins = S.players.filter(p => p.in);
+    if (ins.length < 2) {
+      ins.forEach(p => { p.stack += p.put; p.put = 0; }); S.pot = 0;
+      say('Nobody matched', nameOf(S.setter) + ' sets the bet again.');
+      later(2200, beginBet); return step();
+    }
+    beginRoll();
+  }
+  function beginRoll() {
+    S.phase = 'roll';
+    const seatOrder = S.players.map(p => p.id), at = Math.max(0, seatOrder.indexOf(S.setter));
+    S.queue = seatOrder.slice(at).concat(seatOrder.slice(0, at)).filter(id => P(id).in);
+    S.players.forEach(p => { p.out = false; p.ev = null; p.dice = null; if (p.in) p.label = ''; });
+    nextTurn();
+  }
+  function nextTurn() {
+    const alive = S.queue.filter(id => !P(id).out);
+    if (alive.length === 1) return win(alive[0], 'Last one standing.');
+    const waiting = alive.filter(id => !P(id).ev);
+    if (!waiting.length) return resolve(alive);
+    S.turn = waiting[0];
+    const best = alive.map(id => P(id).ev).filter(Boolean).sort((a, b) => b.rank - a.rank)[0];
+    say(nameOf(S.turn) + ' rolls', best ? 'Needs better than ' + best.label + '.' : (S.turn === S.setter ? 'Sets the point.' : 'First score on the board.'));
+    arm(T.ROLL, () => skip(S.turn)); step();
+  }
+  function skip(id) { const p = P(id); p.out = true; p.label = 'Skipped'; say(p.name + ' ran out of time', 'They lose their bet for this hand.'); later(1600, nextTurn); step(); }
+  function rollFor(p) {
+    p.dice = [d6(), d6(), d6()]; S.roll = { pid: p.id, n: ++S.rollN }; p.label = '';
+    say(p.name + ' rolls', '');
+    later(1300, () => {
+      const ev = evaluate(p.dice);
+      if (ev.kind === 'none') { p.label = 'No score'; say('No score', p.name + ' rolls again.'); arm(T.ROLL, () => skip(p.id)); return step(); }
+      p.label = ev.label;
+      if (ev.kind === 'auto' && ev.win) return win(p.id, '4·5·6 wins on the spot.');
+      if (ev.kind === 'auto') { p.out = true; return nextTurn(); }
+      p.ev = { rank: ev.rank, label: ev.label };
+      nextTurn();
+    });
+    step();
+  }
+  function resolve(alive) {
+    const top = Math.max(...alive.map(id => P(id).ev.rank)), best = alive.filter(id => P(id).ev.rank === top);
+    if (best.length === 1) return win(best[0], P(best[0]).ev.label + ' is the best roll.');
+    // Push: the pot stays. The tied players are in again automatically; everyone else can ante back in.
+    const label = P(best[0]).ev.label;
+    S.turn = null;
+    S.players.forEach(p => { p.in = false; p.out = false; p.dec = null; p.ev = null; });
+    best.forEach(id => { const p = P(id); ante(p); p.dec = 'in'; p.label = 'Tied'; });
+    S.players.forEach(p => { if (!best.includes(p.id)) p.label = ''; });
+    say('Push', best.map(nameOf).join(' and ') + ' tie at ' + label + '. The pot stays and another ' + fmt(S.base) + ' goes in.');
+    later(2600, () => (S.players.length === 2 ? beginRoll() : beginAnte()));
+    step();
+  }
+  function win(id, why) {
+    const p = P(id);
+    S.phase = 'payout'; S.turn = null; S.win = { pid: id, amount: S.pot };
+    p.stack += S.pot;
+    say(p.name + ' takes ' + fmt(S.pot), why + ' ' + p.name + ' sets the next bet.', true);
+    S.setter = id;
+    later(T.SHOW, beginBet); step();
+  }
+
+  // ====================== EVERYONE: show the table ======================
+  function take(s) { S = s; until = s.left ? Date.now() + s.left : 0; lastHeard = Date.now(); render(); }
+
+  function dieEl(v, shake) {
+    const d = document.createElement('div');
+    d.className = 'd' + (v ? ' v' + v : ' blank') + (shake ? ' shake' : '');
+    const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+    for (let i = 0; i < 9; i++) { const c = document.createElement('span'); if (pips.includes(i)) c.appendChild(document.createElement('i')); d.appendChild(c); }
+    return d;
+  }
+  function render() {
+    if (!S) return;
+    $('door').hidden = true; $('seats').hidden = false; $('mid').hidden = false; $('controls').hidden = false; $('codeBox').hidden = false;
+    $('code').textContent = S.code;
+    $('pot').textContent = fmt(S.pot);
+    $('status').textContent = S.msg; $('status').classList.toggle('win', !!S.winMsg);
+    $('why').textContent = S.why;
+    const fresh = S.roll && S.roll.n !== shownRoll ? S.roll.pid : null;
+    if (S.roll) shownRoll = S.roll.n;
+
+    const seats = $('seats');
+    seats.textContent = ''; seats.style.display = 'grid'; seats.style.gap = '10px';
+    const rollers = S.phase === 'rolloff' ? S.cands.filter(id => P(id).die == null) : (S.turn ? [S.turn] : []);
+    S.players.forEach((p, i) => {
+      const el = document.createElement('section');
+      const active = rollers.includes(p.id) || (S.phase === 'bet' && p.id === S.setter) || (S.phase === 'ante' && !p.in && !p.dec);
+      el.className = 'seat' + (active ? ' turn' : '') + (S.win && S.win.pid === p.id ? ' won' : '') + ((p.out || p.dec === 'out') ? ' dim' : '');
+      const who = document.createElement('div'); who.className = 'who';
+      const b = document.createElement('b'); b.textContent = p.name + (p.id === me.id ? ' (you)' : '');
+      const sm = document.createElement('small'); sm.textContent = fmt(p.stack);
+      if (p.id === S.setter && S.phase !== 'lobby' && S.phase !== 'rolloff') { const tag = document.createElement('i'); tag.textContent = 'sets'; sm.appendChild(tag); }
+      who.append(b, sm);
+      const dice = document.createElement('div'); dice.className = 'dice';
+      const vals = S.phase === 'rolloff' || (p.die != null && !p.dice) ? [p.die] : (p.dice || [0, 0, 0]);
+      vals.forEach(v => dice.appendChild(dieEl(v || 0, fresh === p.id)));
+      const call = document.createElement('div'); call.className = 'call';
+      call.textContent = p.label || (S.phase === 'lobby' ? 'Seat ' + (i + 1) : '');
+      if (p.put) { const s2 = document.createElement('small'); s2.textContent = fmt(p.put) + ' in'; call.appendChild(s2); }
+      el.append(who, dice, call);
+      if (active && until) { const c = document.createElement('i'); c.className = 'clock'; const left = Math.max(0, until - Date.now());
+        el.appendChild(c); c.animate([{ transform: 'scaleX(' + Math.min(1, left / (S.phase === 'bet' ? T.BET : T.ROLL)) + ')' }, { transform: 'scaleX(0)' }], { duration: left, fill: 'forwards' }); }
+      seats.appendChild(el);
+    });
+    // the pot strip sits under the seats on a phone-height screen
+    controls();
+  }
+
+  function btn(cls, main, sub, fn, off) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.disabled = !!off;
+    b.append(main); if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
+    b.addEventListener('click', fn); return b;
+  }
+  const note = t => { const p = document.createElement('p'); p.className = 'note'; p.textContent = t; return p; };
+  const send = (a, v) => { const m = { t: 'act', id: me.id, a, v, k: S.k }; if (isHost) act(me.id, a, v, S.k); else net.send(m); };
+  const shareUrl = () => location.origin + location.pathname + '?t=' + S.code;
+
+  function controls() {
+    const box = $('controls'); box.textContent = '';
+    const p = P(me.id);
+    if (!p) { box.append(note('This table is full. Ask your friend to start another.')); return; }
+    const secs = until ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
+    if (S.phase === 'lobby') {
+      box.append(btn('go', 'Share the link', 'Text it to your friends', share));
+      if (isHost) box.append(btn('go plain', 'Start the game', '', () => send('start'), S.players.length < 2));
+      else box.append(note('Waiting for ' + nameOf(S.players[0].id) + ' to start.'));
+    } else if (S.phase === 'rolloff') {
+      if (S.cands.includes(me.id) && p.die == null && !S.busy) box.append(btn('go', 'Roll', 'One die. Low sets the bet', () => send('roll')));
+      else box.append(note('Rolling for who sets the bet.'));
+    } else if (S.phase === 'bet') {
+      if (S.setter === me.id && !S.busy) {
+        if (betKey !== S.k) { betKey = S.k; myBet = S.bet; }
+        const row = document.createElement('div'); row.className = 'betrow';
+        const out = document.createElement('output'); out.textContent = fmt(myBet);
+        const add = v => btn('chipbtn c' + v, v === 1000 ? '$1K' : '$' + v, '', () => { myBet = Math.min(S.cap, myBet + v); controls(); }, myBet + v > S.cap);
+        row.append(add(10), add(100), add(1000), out, btn('ghost', 'Clear', '', () => { myBet = 0; controls(); }), btn('ghost', 'Max', '', () => { myBet = S.cap; controls(); }));
+        box.append(row, btn('go', 'Set the bet', fmt(myBet) + ' each to play', () => send('bet', myBet), myBet < 10));
+      } else box.append(note(nameOf(S.setter) + ' is setting the bet.'));
+    } else if (S.phase === 'ante') {
+      if (!p.in && !p.dec && !S.busy) {
+        const pair = document.createElement('div'); pair.className = 'pair';
+        pair.append(btn('go', 'Ante ' + fmt(Math.min(S.base, p.stack)), secs ? secs + ' seconds' : 'Match the bet', () => send('ante')), btn('go plain', 'Sit out', '', () => send('sit')));
+        box.append(pair);
+      } else box.append(note(p.in ? 'You are in. Waiting on the others.' : 'You are sitting this one out.'));
+    } else if (S.phase === 'roll') {
+      if (S.turn === me.id && !S.busy) box.append(btn('go', 'Roll', secs ? secs + ' seconds' : '', () => send('roll')));
+      else box.append(note(S.turn ? (S.turn === me.id ? 'Dice in the air.' : nameOf(S.turn) + ' is rolling.') : ''));
+    } else box.append(note(S.win ? (S.win.pid === me.id ? 'That pot is yours.' : nameOf(S.win.pid) + ' won the hand.') : ''));
+  }
+  async function share() {
+    const url = shareUrl(), text = 'Cee-Lo. Table ' + S.code + '.';
+    try { if (navigator.share) { await navigator.share({ title: 'Cee-Lo', text, url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(url); flash('Link copied. Paste it in a text.'); } catch (e) { flash(url); }
+  }
+  let flashT = null;
+  function flash(t) { const b = $('netMsg'); b.textContent = t; b.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => { b.hidden = true; }, 4000); }
+
+  // keep the countdown on the buttons fresh
+  setInterval(() => { if (S && until && (S.phase === 'ante' || S.phase === 'roll')) { const b = document.querySelector('#controls .go small'); if (b && /seconds/.test(b.textContent)) b.textContent = Math.max(0, Math.ceil((until - Date.now()) / 1000)) + ' seconds'; } }, 500);
+
+  // ====================== getting to a table ======================
+  function myName() { const n = $('name').value.trim().slice(0, 12) || 'Player'; me.name = n; store.set('ceelo-name', n); return n; }
+  function doorErr(t) { const b = $('doorMsg'); b.textContent = t; b.hidden = false; }
+  const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += A[rnd(A.length)]; return c + rnd(10); };
+
+  async function host(c, resume) {
+    code = c; isHost = true; myName();
+    store.set('ceelo-host', code + ':' + me.id);
+    history.replaceState(null, '', location.pathname + '?t=' + code + (LOCAL ? '&net=local' + (params.get('fast') ? '&fast=1' : '') + (params.get('pid') ? '&pid=' + params.get('pid') + '&nm=' + me.name : '') : ''));
+    if (resume) { try { S = JSON.parse(store.get('ceelo-table-' + code)); } catch (e) { S = null; } }
+    if (S && S.players && P(me.id)) { S.busy = false; S.until = 0; if (S.phase !== 'lobby') { S.phase = 'lobby'; say('Table reopened', 'Start again when everyone is back.'); S.players.forEach(p => { p.stack += p.put; p.put = 0; p.in = false; p.label = ''; }); S.pot = 0; } }
+    else hostNew();
+    take(S);
+    try { net = await openNet(code, true, hostMsg, st => { $('netMsg').hidden = st === 'on'; if (st !== 'on') $('netMsg').textContent = 'Connection dropped. Reconnecting.'; if (st === 'on') sendState(); }); }
+    catch (e) { $('netMsg').hidden = false; $('netMsg').textContent = 'Could not reach the game relay. Check your connection and reload.'; return; }
+    setInterval(() => { if (S) { P(me.id).seen = Date.now(); sendState(); } }, 3000);          // heartbeat: also catches up anyone who missed a message
+  }
+  async function join(c) {
+    code = c.toUpperCase().trim(); isHost = false; myName();
+    if (!/^[A-Z]{4}\d$/.test(code)) return doorErr('That code does not look right. It is four letters and a number.');
+    history.replaceState(null, '', location.pathname + '?t=' + code + (LOCAL ? '&net=local' + (params.get('fast') ? '&fast=1' : '') + (params.get('pid') ? '&pid=' + params.get('pid') + '&nm=' + me.name : '') : ''));
+    $('door').hidden = true; $('netMsg').hidden = false; $('netMsg').textContent = 'Finding table ' + code + '.';
+    const hi = () => net && net.send({ t: 'hi', id: me.id, name: me.name, n: S ? S.n : -1 });
+    try {
+      net = await openNet(code, false, m => {
+        if (m.t === 'state') { $('netMsg').hidden = true; take(m.s); }
+        if (m.t === 'full' && m.to === me.id) { $('netMsg').hidden = false; $('netMsg').textContent = 'That table is full (four players).'; }
+      }, st => { if (st === 'on') hi(); });
+    } catch (e) { $('netMsg').textContent = 'Could not reach the game relay. Check your connection and reload.'; return; }
+    setInterval(hi, 3000);
+    setInterval(() => { if (Date.now() - lastHeard > 11000) { $('netMsg').hidden = false; $('netMsg').textContent = S ? 'Lost touch with the table. Waiting for the host.' : 'No answer from table ' + code + '. The person who started it needs to have it open.'; } }, 2000);
+    lastHeard = Date.now();
+  }
+
+  $('startTable').addEventListener('click', () => host(newCode(), false));
+  $('joinBtn').addEventListener('click', () => join($('joinCode').value));
+  $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') join($('joinCode').value); });
+
+  // arriving by link
+  const linked = (params.get('t') || '').toUpperCase();
+  if (linked) {
+    if (store.get('ceelo-host') === linked + ':' + me.id && store.get('ceelo-table-' + linked)) host(linked, true);
+    else if (me.name || params.get('pid')) join(linked);
+    else { $('joinCode').value = linked; $('startTable').hidden = true; document.querySelector('.or').hidden = true; document.querySelector('.door p').textContent = 'You have been invited to table ' + linked + '. Put in a name and join.'; }
+  }
+  window.__table = () => S;      // for testing
+})();
+</script>
+</body>
+</html>

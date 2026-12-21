@@ -86,6 +86,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .handno { margin: 0; white-space: nowrap; }
 .handno b { color: var(--ivory); font-variant-numeric: tabular-nums; }
 .rail .ghost { margin-left: auto; }
+.rail .ghost + .ghost { margin-left: 0; }
+a.ghost { color: var(--ivory); text-decoration: none; }
 .bank { text-align: right; line-height: 1; }
 .bank output {
   display: block;
@@ -464,6 +466,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 @container (max-width: 480px) {
   .handno { display: none; }
+  .rail { gap: calc(var(--pad) * .7); }
+  .rail .ghost { padding-inline: .6em; letter-spacing: .04em; }
 }
 /* ---------- short: drop the printed legend and role lines before anything clips ---------- */
 @container (max-height: 560px) {
@@ -514,6 +518,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     <header class="rail">
       <h1>Cee-Lo <span class="han" lang="zh" aria-hidden="true">四五六</span></h1>
       <p class="handno label">Hand <b id="hand">1</b></p>
+      <a class="ghost friends" href="table/">Friends</a>
       <button class="ghost" id="rulesBtn" type="button">Rules</button>
       <div class="bank" id="bankBox">
         <span class="label"><span class="racks" id="racks" role="img" aria-label=""></span>Bankroll</span>
