@@ -378,8 +378,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   font: 700 calc(var(--chip) * .17)/1 var(--font-body);
   letter-spacing: .04em;
 }
-/* Chip racks: once you are holding $101,000 or more, each full $100,000 is racked up beside the
-   bankroll so the stacks on the rail stay a sensible height. It is still your money and still in play. */
+/* Chip racks: when the chips on your rail reach $100,000, everything but $1,000 is racked up beside the
+   bankroll so the stacks never get out of hand. It is still your money and still in play. */
 .racks { display: inline-flex; align-items: center; gap: .3em; margin-right: .6em; vertical-align: middle; }
 .racks:empty { display: none; }
 .racks svg, .rackfly svg { display: block; height: 1.7em; width: auto; }
@@ -622,7 +622,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   }
 
   // ---------- state ----------
-  const state = { bank: START, bet: 100, shooter: 'you', hand: 1, base: 100, locked: false };
+  const state = { bank: START, bet: 100, shooter: 'you', hand: 1, base: 100, locked: false, racked: 0 };
   let phase = 'bet';            // bet | play | broke
   let turn = null;              // who is rolling during a hand
   let busy = false;             // dice in the air
@@ -823,12 +823,11 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     + '</svg>';
   const racksEl = $('racks');
   let racksShown = 0;
-  // Always leave at least $1,000 loose on the rail: the first rack goes up at $101,000.
-  const racksFor = x => (x >= RACK + 1000 ? Math.floor((x - 1000) / RACK) : 0);
+  const LOOSE = 1000;                // what stays on the rail when chips are racked
 
   function drawRacks(n) {
     racksEl.innerHTML = RACK_SVG.repeat(Math.min(n, 3)) + (n > 1 ? '<b>\u00d7' + n + '</b>' : '');
-    racksEl.setAttribute('aria-label', n ? n + (n === 1 ? ' rack' : ' racks') + ' of ' + fmt(RACK) : '');
+    racksEl.setAttribute('aria-label', n ? fmt(state.racked) + ' in chip racks' : '');
   }
   function flyRack(from, to) {
     const [x0, y0] = centre(from), [x1, y1] = centre(to);
@@ -875,11 +874,17 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   // hold = true keeps the racks as they are for an in-between moment (a win that is about to be re-bet).
   function drawStacks(amount, hold, instant) {
     amount = Math.max(0, amount);
-    const r = hold ? Math.min(racksShown, Math.floor(amount / RACK)) : racksFor(amount);
-    setRacks(r, instant);
-    const have = rack(amount - r * RACK);
+    // state.racked is how much of what you hold is put away in racks. It is only a picture:
+    // the bankroll is everything, and any of it can be bet.
+    let r = Math.min(state.racked, amount);
+    if (!hold && amount - r >= RACK) r = amount - LOOSE;                 // over-stacked: rack all but $1,000
+    if (amount - r <= 0 && r > 0) r -= Math.min(r, LOOSE);               // out of loose chips: bring $1,000 down
+    state.racked = r;
+    setRacks(r > 0 ? Math.max(1, Math.floor(r / RACK)) : 0, instant);   // one rack per full $100,000, at least one
+    const have = rack(amount - r);
     for (const btn of chips) {
-      const d = Number(btn.dataset.v), n = have[d], shown = Math.min(n, RACKMAX);
+      // With chips in the racks there is always a $1K chip to reach for.
+      const d = Number(btn.dataset.v), n = have[d] || (d === 1000 && r > 0 ? 1 : 0), shown = Math.min(n, RACKMAX);
       const stack = btn.querySelector('.chipstack');
       stack.textContent = '';
       for (let j = 0; j < shown; j++) {
@@ -1097,6 +1102,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.bank = START;
       state.bet = 100;
       state.base = 100;
+      state.racked = 0;
       state.locked = false;
       phase = 'bet';
       say('Fresh ' + fmt(START), 'House won the last hand, so it sets the point.');
@@ -1129,6 +1135,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.shooter = saved.shooter === 'house' ? 'house' : 'you';
       state.hand = Number(saved.hand) || 1;
       state.locked = !!saved.locked && state.bet > 0;
+      state.racked = Math.max(0, Number(saved.racked) || 0);
       state.base = Math.max(0, Math.min(Number(saved.base) || state.bet, state.bet));
       shownBank = state.bank;
       if (state.bank === 0) { phase = 'broke'; say('Tapped out', 'Rebuy to keep playing.'); }
