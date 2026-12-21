@@ -1,4 +1,4 @@
-// Three Arrows Records — tiny toggle script. No tracking, no network calls.
+// Three Arrows — tiny toggle script. No tracking, no network calls.
 
 // Label tree: each .node button opens/closes the <ul> right after it.
 document.querySelectorAll(".node").forEach(function (btn) {

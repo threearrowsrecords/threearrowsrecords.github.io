@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Three Arrows Records</title>
-  <meta name="description" content="Three Arrows Records. Voiceless Youth Collective. Tapes and records.">
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>Three Arrows</title>
+  <meta name="description" content="Three Arrows. Voiceless Youth Collective. Tapes and records.">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -13,23 +13,23 @@
   <header class="flag">
     <!-- Three-arrows mark: worn circle, red arrows, white ring. -->
     <img class="mark" src="assets/poster-mark-worn.png" width="313" height="313" alt="Three red arrows pointing down and to the left, in a worn circle with a white ring">
-    <!-- Wordmark: League Gothic Regular, three lines forced to the same width (textLength,
-         spacingAndGlyphs) so the edges are flush. Width 105 is set so THREE stretches 1.5x
-         (ARROWS 1.10x, RECORDS 1.03x). Height 100 units; line pitch 1.22x cap height. -->
+    <!-- Wordmark: League Gothic Regular, two lines forced to the same width (textLength,
+         spacingAndGlyphs) so the edges are flush. Width 158 keeps ARROWS near its natural
+         width (1.05x) and stretches THREE to match (1.43x). Height 100 units, same as the mark:
+         cap height 46, 8 units between the lines. -->
     <h1 class="wordmark">
-      <svg viewBox="0 0 105 100" overflow="visible" role="img" aria-label="Three Arrows Records">
+      <svg viewBox="0 0 158 100" overflow="visible" role="img" aria-label="Three Arrows">
         <defs>
           <!-- Screen-print roughness: fine noise nudges the letter edges.
                WEAR KNOB: scale (2 = barely, 4 = well-worn). -->
-          <filter id="wm-rough" filterUnits="userSpaceOnUse" x="-8" y="-8" width="121" height="116">
+          <filter id="wm-rough" filterUnits="userSpaceOnUse" x="-8" y="-8" width="174" height="116">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
           </filter>
         </defs>
         <g filter="url(#wm-rough)">
-          <text x="0" y="29"   textLength="105" lengthAdjust="spacingAndGlyphs">THREE</text>
-          <text x="0" y="64.5" textLength="105" lengthAdjust="spacingAndGlyphs">ARROWS</text>
-          <text x="0" y="100"  textLength="105" lengthAdjust="spacingAndGlyphs">RECORDS</text>
+          <text x="0" y="46"  textLength="158" lengthAdjust="spacingAndGlyphs">THREE</text>
+          <text x="0" y="100" textLength="158" lengthAdjust="spacingAndGlyphs">ARROWS</text>
         </g>
       </svg>
     </h1>
@@ -39,7 +39,7 @@
   <nav class="tree" aria-label="Label tree">
     <ul>
       <li>
-        <button class="node" aria-expanded="false">THREE ARROWS RECORDS</button>
+        <button class="node" aria-expanded="false">THREE ARROWS</button>
         <!-- Cee-Lo door: three dice showing 4-5-6. Links to the game in /ceelo/. -->
         <a class="dice" href="ceelo/" aria-label="Play Cee-Lo (dice showing 4, 5, 6)" title="cee-lo"><svg width="43" height="43" viewBox="0 0 43 43" aria-hidden="true"><g class="die die-red"><rect x="0" y="0" width="20" height="20" rx="3.8"/><circle cx="5.6" cy="5.6" r="1.9"/><circle cx="14.4" cy="5.6" r="1.9"/><circle cx="5.6" cy="14.4" r="1.9"/><circle cx="14.4" cy="14.4" r="1.9"/></g><g class="die"><rect x="23" y="0" width="20" height="20" rx="3.8"/><circle cx="28.6" cy="5.6" r="1.9"/><circle cx="37.4" cy="5.6" r="1.9"/><circle cx="33" cy="10" r="1.9"/><circle cx="28.6" cy="14.4" r="1.9"/><circle cx="37.4" cy="14.4" r="1.9"/></g><g class="die"><rect x="11.5" y="23" width="20" height="20" rx="3.8"/><circle cx="17.7" cy="28.6" r="1.9"/><circle cx="17.7" cy="33" r="1.9"/><circle cx="17.7" cy="37.4" r="1.9"/><circle cx="25.3" cy="28.6" r="1.9"/><circle cx="25.3" cy="33" r="1.9"/><circle cx="25.3" cy="37.4" r="1.9"/></g></svg></a>
         <ul>

@@ -1,4 +1,4 @@
-# Three Arrows Records
+# Three Arrows
 
 Plain HTML + CSS + a few lines of JavaScript. No frameworks, no build step,
 no tracking, no cookies, no outside fonts. Hosted on GitHub Pages.

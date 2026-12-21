@@ -1,4 +1,4 @@
-/* Three Arrows Records — hand-built, no frameworks, no tracking. */
+/* Three Arrows — hand-built, no frameworks, no tracking. */
 
 :root {
   --black: #000;
@@ -86,14 +86,14 @@ a:hover, a:focus-visible { color: var(--red); }
    (168px) tall, matching the wordmark. max-width keeps it from ever scaling above natural size. */
 .flag .mark { flex: 0 0 auto; display: block; width: 11rem; max-width: 313px; height: auto; }
 
-/* Wordmark block: same height as the mark; width follows from the viewBox (220:100). */
+/* Wordmark block: same height as the mark; width follows from the viewBox (158:100). */
 .wordmark { margin: 0; flex: 0 0 auto; line-height: 0; }
-.wordmark svg { display: block; height: 10.5rem; width: auto; aspect-ratio: 105 / 100; overflow: visible; }
+.wordmark svg { display: block; height: 10.5rem; width: auto; aspect-ratio: 158 / 100; overflow: visible; }
 .wordmark text {
   font-family: "League Gothic", var(--mono);
   font-style: normal;
   font-weight: 400;    /* League Gothic has one weight; avoid fake bold */
-  font-size: 39.55px;  /* SVG units: cap height 29 (0.735em), line pitch 35.5 */
+  font-size: 62.6px;   /* SVG units: cap height 46 (0.735em), line pitch 54 */
   letter-spacing: 0.02em;
   text-transform: uppercase;
   fill: var(--white);
