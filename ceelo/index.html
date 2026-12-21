@@ -316,6 +316,7 @@ a.ghost { color: var(--ivory); text-decoration: none; }
 .f3 { transform: rotateX(90deg) translateZ(calc(var(--die) * .5)); }
 .f4 { transform: rotateX(-90deg) translateZ(calc(var(--die) * .5)); }
 
+.legend .nw { white-space: nowrap; }
 .dice.one .die:nth-child(n+2) { visibility: hidden; }
 .die.toss { animation: toss 1s cubic-bezier(.25, .6, .3, 1) both; }
 @keyframes toss {
@@ -544,7 +545,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         </div>
         <p class="status" id="status" role="status">Your dice first</p>
         <p class="why" id="why">Set the point, then the house tries to beat it.</p>
-        <p class="legend" id="legend">4·5·6 wins · 1·2·3 loses · Trips beat points · High point takes it</p>
+        <p class="legend" id="legend"><span class="nw">4·5·6 wins</span> · <span class="nw">1·2·3 loses</span> · <span class="nw">Trips beat points</span> · <span class="nw">High point takes it</span></p>
       </div>
 
       <section class="lane you idle" id="laneYou" aria-label="You">
