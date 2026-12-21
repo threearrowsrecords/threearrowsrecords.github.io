@@ -12,18 +12,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bungee&display=swap" rel="stylesheet">
 <style>
-/* Cee-Lo table: 2 to 4 friends, one pot. Same red felt as the solo game.
-   Layout: dark rail on top (table code), felt with one row per player and the pot strip, dark rail below (your move). */
+/* Cee-Lo table: 2 to 4 friends, one pot. Same red felt, dice and chips as the solo game.
+   Layout, top to bottom: rail (table code) / the others' seats / the pot printed on the felt and the
+   call strip / your seat with full-size dice / your chips and your move. */
 :root {
   --felt: #7d0d18; --felt-deep: #3a0407; --rail: #170809; --brass: #e2b964; --ivory: #f5ecd9; --ink: #1b1113; --pip-red: #c4162a;
   --font-display: "Bungee", "Arial Black", Impact, sans-serif;
   --font-body: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --die: clamp(46px, 15vw, 82px);
+  --chip: 50px;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--rail); color: var(--ivory); font: 500 18px/1.25 var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+body { background: var(--rail); color: var(--ivory); font: 500 18px/1.25 var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; -webkit-user-select: none; user-select: none; }
 button, input { font: inherit; color: inherit; }
+input { -webkit-user-select: text; user-select: text; }
 button { touch-action: manipulation; cursor: pointer; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 [hidden] { display: none !important; }
@@ -31,6 +35,7 @@ button { touch-action: manipulation; cursor: pointer; }
 .app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-width: 760px; margin: 0 auto; }
 .label { font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
 
+/* ---------- top rail ---------- */
 .rail { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: linear-gradient(#2a1113, var(--rail)); border-bottom: 1px solid rgba(226, 185, 100, .4); }
 .rail h1 { margin: 0; font: 400 22px/1 var(--font-display); color: var(--brass); white-space: nowrap; }
 .rail h1 span { font: 600 .5em/1 var(--font-body); letter-spacing: .2em; color: rgba(226, 185, 100, .7); margin-left: .4em; }
@@ -40,8 +45,10 @@ button { touch-action: manipulation; cursor: pointer; }
 .ghost:hover:not(:disabled) { border-color: var(--brass); color: var(--brass); }
 .ghost:disabled { opacity: .35; cursor: not-allowed; }
 
-.felt { position: relative; min-height: 0; overflow: auto; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
-  background: radial-gradient(120% 85% at 50% 40%, rgba(255, 96, 96, .15), transparent 62%), linear-gradient(var(--felt), var(--felt-deep) 160%); }
+/* ---------- felt ---------- */
+.felt { position: relative; isolation: isolate; min-height: 0; overflow: auto; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
+  background: radial-gradient(120% 85% at 50% 46%, rgba(255, 96, 96, .15), transparent 62%), radial-gradient(140% 120% at 50% 50%, transparent 52%, rgba(0, 0, 0, .55)), linear-gradient(var(--felt), var(--felt-deep) 160%); }
+.felt.playing { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; }
 
 /* ---------- front door ---------- */
 .door { display: grid; gap: 16px; max-width: 420px; width: 100%; margin: 4vh auto 0; }
@@ -52,44 +59,116 @@ button { touch-action: manipulation; cursor: pointer; }
 .row { display: flex; gap: 10px; }
 .row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .12em; }
 .or { text-align: center; color: rgba(245, 236, 217, .6); }
+.banner { margin: 0; padding: 6px 10px; text-align: center; background: #5a3a00; color: #ffe7a8; font-weight: 600; border-radius: 8px; }
 
-/* ---------- seats ---------- */
-.seat { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
-  border: 1px solid rgba(226, 185, 100, .22); background: rgba(0, 0, 0, .16); position: relative; overflow: hidden; }
-.seat.turn { border-color: var(--brass); background: rgba(255, 90, 100, .14); }
-.seat.won { border-color: var(--brass); box-shadow: 0 0 18px rgba(226, 185, 100, .35); }
-.seat.dim { opacity: .5; }
-.who b { display: block; font: 400 19px/1.1 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who small { display: block; margin-top: 3px; font-size: 15px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: rgba(245, 236, 217, .8); }
-.who i { font-style: normal; color: var(--brass); margin-left: .5em; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-.dice { display: flex; gap: 6px; min-height: 44px; align-items: center; }
-.d { width: 44px; height: 44px; padding: 6px; border-radius: 9px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  background: radial-gradient(circle at 30% 24%, #fffaf0, var(--ivory) 55%, #d6c9ae); box-shadow: 0 3px 6px rgba(0, 0, 0, .45); }
+/* ---------- the others, across the top ---------- */
+.opps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.opp { position: relative; overflow: visible; padding: 7px 9px 8px; border-radius: 10px; border: 1px solid rgba(226, 185, 100, .22); background: rgba(0, 0, 0, .18); display: grid; gap: 4px; }
+.opp.turn { border-color: var(--brass); background: rgba(255, 90, 100, .14); }
+.opp.won { border-color: var(--brass); box-shadow: 0 0 16px rgba(226, 185, 100, .35); }
+.opp.dim { opacity: .5; }
+.opp b { font: 400 15px/1.1 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opp .sub { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: rgba(245, 236, 217, .8); }
+.opp .sub i { font-style: normal; color: var(--brass); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; align-self: center; }
+.opp .call { font: 400 13px/1.1 var(--font-display); min-height: 1.1em; color: rgba(245, 236, 217, .9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opp.won .call { color: var(--brass); }
+.mini { display: flex; gap: 4px; }
+.d { width: 24px; height: 24px; padding: 3px; border-radius: 5px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  background: radial-gradient(circle at 30% 24%, #fffaf0, var(--ivory) 55%, #d6c9ae); box-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
 .d span { display: grid; place-items: center; }
 .d i { width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
 .d.v1 i { width: 150%; }
 .d.v1 i, .d.v4 i { background: var(--pip-red); }
-.d.blank { background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1px rgba(245, 236, 217, .18); }
+.d.blank { background: rgba(0, 0, 0, .25); box-shadow: inset 0 0 0 1px rgba(245, 236, 217, .16); }
 .d.shake { animation: shake .9s cubic-bezier(.3, .6, .3, 1); }
 .d.shake:nth-child(2) { animation-delay: .05s; } .d.shake:nth-child(3) { animation-delay: .1s; }
-@keyframes shake { 0% { transform: translateY(-26px) rotate(-40deg) scale(1.2); } 55% { transform: translateY(0) rotate(12deg); } 75% { transform: translateY(-5px) rotate(-5deg); } 100% { transform: none; } }
-.call { text-align: right; font: 400 17px/1.1 var(--font-display); }
-.call small { display: block; margin-top: 3px; font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
-.seat.won .call { color: var(--brass); }
-.clock { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--brass); transform-origin: left; }
+@keyframes shake { 0% { transform: translateY(-18px) rotate(-40deg) scale(1.2); } 55% { transform: translateY(0) rotate(12deg); } 75% { transform: translateY(-4px) rotate(-5deg); } 100% { transform: none; } }
+.clock { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brass); transform-origin: left; border-radius: 0 0 10px 10px; }
+.tag { position: absolute; right: 6px; top: -11px; padding: 2px 8px; border-radius: 8px; background: var(--brass); color: var(--ink); font: 400 13px/1.2 var(--font-display); white-space: nowrap; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
 
-/* ---------- pot strip ---------- */
-.mid { order: 0; padding: 10px 12px; text-align: center; border-block: 1px dashed rgba(226, 185, 100, .4); border-radius: 8px;
+/* ---------- the middle: the pot printed on the felt, then the call strip ---------- */
+.middle { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 0; }
+.potspot { align-self: flex-start; margin-left: 4px; display: grid; justify-items: center; gap: 3px; }
+.potring { position: relative; width: 172px; height: 66px; border: 1.5px solid rgba(226, 185, 100, .34); border-radius: 50%; display: grid; place-items: center; }
+.potring::after { content: ""; position: absolute; inset: 5px; border: 1px dashed rgba(226, 185, 100, .2); border-radius: 50%; }
+.potword { position: absolute; inset: 0; display: grid; place-items: center; font: 400 24px/1 var(--font-display); letter-spacing: .3em; padding-left: .3em; color: rgba(226, 185, 100, .14); }
+.pot-chips { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: 4px; --pchip: 27px; --lift: .2; }
+.pottotal { font: 700 14px/1 var(--font-body); letter-spacing: .18em; color: rgba(226, 185, 100, .75); font-variant-numeric: tabular-nums; }
+.potspot.empty .pottotal { color: rgba(226, 185, 100, .4); }
+.mid { padding: 9px 12px; text-align: center; border-block: 1px dashed rgba(226, 185, 100, .4); border-radius: 8px;
   background: radial-gradient(120% 200% at 50% 50%, rgba(255, 90, 100, .13), rgba(255, 90, 100, .06) 80%); }
-.pot { font: 700 13px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
-.pot b { color: var(--ivory); font: 400 22px/1 var(--font-display); letter-spacing: 0; margin-left: .3em; font-variant-numeric: tabular-nums; }
-.status { margin: 6px 0 0; font: 400 21px/1.1 var(--font-display); text-wrap: balance; }
+.status { margin: 0; font: 400 20px/1.1 var(--font-display); text-wrap: balance; }
 .status.win { color: var(--brass); }
 .why { margin: 4px 0 0; text-wrap: balance; }
 
-/* ---------- your move ---------- */
-.controls { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(var(--rail), #2a1113); border-top: 1px solid rgba(226, 185, 100, .4); display: grid; gap: 10px; }
-.note { margin: 0; text-align: center; color: rgba(245, 236, 217, .8); }
+/* ---------- your seat ---------- */
+.me { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who call" "dice dice"; align-items: center; gap: 6px 10px;
+  padding: 10px 12px 12px; border-radius: 12px; border: 1px solid rgba(226, 185, 100, .25); background: rgba(0, 0, 0, .14); }
+.me.turn { border-color: var(--brass); background: rgba(255, 90, 100, .14); }
+.me.won { border-color: var(--brass); box-shadow: 0 0 22px rgba(226, 185, 100, .45); }
+.me.dim { opacity: .55; }
+.mewho { grid-area: who; }
+.mewho b { display: block; font: 400 19px/1.1 var(--font-display); }
+.mewho small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
+.mewho small i { font-style: normal; color: var(--brass); margin-left: .5em; }
+.mecall { grid-area: call; text-align: right; }
+.mecall b { display: block; font: 400 19px/1.1 var(--font-display); min-height: 1.1em; white-space: nowrap; }
+.mecall small { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(245, 236, 217, .7); }
+.me.won .mecall b { color: var(--brass); }
+.mydice { grid-area: dice; display: flex; justify-content: center; gap: calc(var(--die) * .3); padding: 4px 0 2px; }
+.me .clock { border-radius: 0 0 12px 12px; }
+.splash { position: absolute; left: 50%; top: -20px; z-index: 5; margin: 0; transform: translateX(-50%); padding: .35em .9em .4em; border-radius: 12px; background: linear-gradient(#f6da93, var(--brass) 60%, #c99a3f);
+  color: var(--ink); font: 400 20px/1 var(--font-display); white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5), 0 0 0 2px rgba(255, 240, 200, .5); animation: pop .55s cubic-bezier(.3, 1.6, .5, 1); }
+.splash small { display: block; margin-top: .3em; font: 700 12px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; text-align: center; }
+@keyframes pop { 0% { opacity: 0; transform: translateX(-50%) scale(.4); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+.tag { --tx: 0; }
+@keyframes tagpop { 0% { opacity: 0; transform: scale(.4); } 100% { opacity: 1; transform: none; } }
+.tag { animation-name: tagpop; }
+
+/* ---------- dice (same as the solo table) ---------- */
+.die { position: relative; width: var(--die); height: var(--die); perspective: calc(var(--die) * 6); transform: rotate(var(--rz, 0deg)); transition: filter .35s; }
+.die::before { content: ""; position: absolute; inset: 4%; border-radius: 20%; background: rgba(0, 0, 0, .55); filter: blur(calc(var(--die) * .1)); transform: translate(7%, 12%); }
+.die.gone { visibility: hidden; }
+.me.idle .die { filter: brightness(.58); }
+.cube { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.2, .7, .25, 1); }
+.face { position: absolute; inset: 0; padding: 13%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); border-radius: 17%;
+  background: radial-gradient(circle at 30% 24%, #fffaf0, var(--ivory) 55%, #d6c9ae); box-shadow: inset 0 0 0 1px rgba(60, 30, 10, .12), inset 0 0 calc(var(--die) * .14) rgba(120, 88, 48, .4); backface-visibility: hidden; }
+.face span { display: grid; place-items: center; }
+.face i { width: 74%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #4b3b3f, var(--ink) 62%); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+.f1 i { width: 150%; flex: none; }
+.f1 i, .f4 i { background: radial-gradient(circle at 36% 30%, #e8485a, var(--pip-red) 62%); }
+.f1 { transform: translateZ(calc(var(--die) * .5)); }
+.f6 { transform: rotateY(180deg) translateZ(calc(var(--die) * .5)); }
+.f2 { transform: rotateY(90deg) translateZ(calc(var(--die) * .5)); }
+.f5 { transform: rotateY(-90deg) translateZ(calc(var(--die) * .5)); }
+.f3 { transform: rotateX(90deg) translateZ(calc(var(--die) * .5)); }
+.f4 { transform: rotateX(-90deg) translateZ(calc(var(--die) * .5)); }
+.die.toss { animation: toss 1s cubic-bezier(.25, .6, .3, 1) both; }
+@keyframes toss {
+  0%   { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--r0)); }
+  58%  { transform: translate(0, 0) scale(1) rotate(var(--rz)); }
+  74%  { transform: translate(0, -10%) scale(1.07) rotate(var(--rz)); }
+  100% { transform: translate(0, 0) scale(1) rotate(var(--rz)); }
+}
+
+/* ---------- chips (same as the solo table) ---------- */
+.pstack { position: relative; width: var(--pchip); height: calc(var(--pchip) * (.62 + (var(--n, 1) - 1) * var(--lift, .2))); }
+.pc { position: absolute; left: 0; bottom: calc(var(--pchip) * var(--lift, .2) * var(--i, 0)); width: var(--pchip); height: calc(var(--pchip) * .62); border-radius: 50%;
+  background: radial-gradient(ellipse, var(--c) 0 50%, transparent 53%), repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
+  box-shadow: 0 calc(var(--pchip) * .1) 0 rgba(0, 0, 0, .6), 0 calc(var(--pchip) * .18) calc(var(--pchip) * .16) rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(245, 236, 217, .22); }
+.pc.fly { position: fixed; bottom: auto; z-index: 20; pointer-events: none; --pchip: 24px; }
+.c10 { --c: #1e4c9e; } .c100 { --c: #17161a; } .c1000 { --c: #d19a22; --t: #1b1113; --ring: rgba(27, 17, 19, .55); }
+
+/* ---------- your chips and your move ---------- */
+.controls { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(var(--rail), #2a1113); border-top: 1px solid rgba(226, 185, 100, .4);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "chips info" "main main"; align-items: end; gap: 10px 12px; }
+#act { display: contents; }
+.rack { grid-area: chips; display: flex; gap: 10px; align-items: flex-end; }
+.info { grid-area: info; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; min-width: 0; text-align: right; }
+.info output { font: 400 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.main { grid-area: main; display: grid; gap: 8px; }
+.note { margin: 0; color: rgba(245, 236, 217, .82); }
+.main .note { text-align: center; padding: 10px 0; }
 .go { width: 100%; padding: .45em 1em .5em; border: 0; border-radius: 14px; font: 400 26px/1 var(--font-display); color: var(--ink);
   background: linear-gradient(#f6da93, var(--brass) 55%, #b78a30); box-shadow: 0 4px 0 #77551a, 0 10px 22px rgba(0, 0, 0, .5); }
 .go small { display: block; margin-top: .4em; font: 700 13px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
@@ -97,22 +176,27 @@ button { touch-action: manipulation; cursor: pointer; }
 .go:disabled { filter: saturate(.25) brightness(.62); cursor: not-allowed; }
 .pair { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .go.plain { background: none; color: var(--ivory); border: 1px solid rgba(245, 236, 217, .4); box-shadow: none; font-size: 18px; }
-.betrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.betrow output { font: 400 26px/1 var(--font-display); min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
-.chipbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; font: 400 13px/1 var(--font-display); color: var(--t, #fff);
-  background: radial-gradient(circle, var(--c) 0 56%, transparent 57%), repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(0, 0, 0, .28); }
-.chipbtn:disabled { filter: grayscale(.7) brightness(.5); cursor: not-allowed; }
-.c10 { --c: #1e4c9e; } .c100 { --c: #17161a; } .c1000 { --c: #d19a22; --t: #1b1113; }
-.banner { margin: 0; padding: 6px 10px; text-align: center; background: #5a3a00; color: #ffe7a8; font-weight: 600; border-radius: 8px; }
 
-@media (max-width: 420px) {
-  .d { width: 34px; height: 34px; padding: 5px; border-radius: 7px; }
-  .dice { gap: 4px; min-height: 34px; }
-  .who b { font-size: 16px; } .call { font-size: 14px; }
-  .seat { padding: 7px 9px; gap: 7px; }
+/* Your chip stacks, seen at an angle. Tap one to add to the bet when it is yours to set. */
+.chip { --pchip: var(--chip); --lift: .07; position: relative; width: var(--chip); height: var(--chip); padding: 0; border: 0; background: none; cursor: pointer;
+  font: 400 calc(var(--chip) * .21)/1 var(--font-display); color: var(--t, #fff); transition: transform .12s, filter .2s; }
+.chip.idle { cursor: default; pointer-events: none; }
+.chip:disabled { filter: grayscale(.7) brightness(.5); cursor: not-allowed; }
+.chip:not(.idle):not(:disabled):hover { transform: translateY(-3px); }
+.chipstack { position: absolute; inset: 0; }
+.chipval { position: absolute; left: 0; bottom: calc(var(--chip) * var(--lift) * (var(--n, 1) - 1)); width: 100%; height: calc(var(--chip) * .62); display: grid; place-items: center; }
+.chipval::before { content: ""; position: absolute; inset: 15% 13%; border-radius: 50%; border: 1.5px dashed var(--ring, rgba(255, 255, 255, .5)); }
+.chipcount { position: absolute; right: -18%; bottom: 0; padding: .15em .4em; border-radius: 999px; background: rgba(0, 0, 0, .7); color: var(--ivory); font: 700 calc(var(--chip) * .17)/1 var(--font-body); }
+.chip.none .chipstack::before { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 62%; border-radius: 50%; border: 1.5px dashed rgba(245, 236, 217, .3); }
+.chip.none .chipval { color: rgba(245, 236, 217, .45); }
+.chip.none .chipval::before { display: none; }
+
+@media (min-width: 560px) {
+  .me { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "who dice call"; }
+  :root { --chip: 56px; }
 }
-@media (prefers-reduced-motion: reduce) { .d.shake { animation: none; } }
+@media (max-height: 640px) { :root { --die: clamp(40px, 12vw, 64px); } .status { font-size: 18px; } .potring { height: 56px; width: 150px; } .pot-chips { --pchip: 23px; } }
+@media (prefers-reduced-motion: reduce) { .d.shake, .die.toss, .splash, .tag { animation: none; } .cube { transition: none; } }
 </style>
 </head>
 <body>
@@ -136,15 +220,36 @@ button { touch-action: manipulation; cursor: pointer; }
     </section>
 
     <p class="banner" id="netMsg" hidden></p>
-    <div id="seats" hidden></div>
-    <section class="mid" id="mid" hidden>
-      <div class="pot">Pot<b id="pot">$0</b></div>
-      <p class="status" id="status" role="status"></p>
-      <p class="why" id="why"></p>
+    <div class="opps" id="opps" hidden></div>
+
+    <div class="middle" id="middle" hidden>
+      <div class="potspot empty" id="potSpot" role="img" aria-label="Pot: $0">
+        <div class="potring"><span class="potword" aria-hidden="true">POT</span><div class="pot-chips" id="potChips"></div></div>
+        <b class="pottotal" id="potTotal">$0</b>
+      </div>
+      <section class="mid">
+        <p class="status" id="status" role="status"></p>
+        <p class="why" id="why"></p>
+      </section>
+    </div>
+
+    <section class="me idle" id="me" hidden aria-label="Your seat">
+      <div class="mewho"><b id="meName">You</b><small id="meStack"></small></div>
+      <div class="mydice" id="myDice" role="img" aria-label="Your dice"></div>
+      <div class="mecall"><b id="meCall"></b><small id="mePut"></small></div>
+      <p class="splash" id="splash" hidden></p>
+      <i class="clock" id="meClock" hidden></i>
     </section>
   </main>
 
-  <footer class="controls" id="controls" hidden></footer>
+  <footer class="controls" id="controls" hidden>
+    <div class="rack" id="myRail" role="group" aria-label="Your chips">
+      <button class="chip c10 idle" type="button" data-v="10" aria-label="$10 chips"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$10</span></button>
+      <button class="chip c100 idle" type="button" data-v="100" aria-label="$100 chips"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$100</span></button>
+      <button class="chip c1000 idle" type="button" data-v="1000" aria-label="$1,000 chips"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$1K</span></button>
+    </div>
+    <div id="act"><div class="info" id="info"></div><div class="main" id="main"></div></div>
+  </footer>
 </div>
 
 <script>
@@ -393,49 +498,238 @@ button { touch-action: manipulation; cursor: pointer; }
   }
 
   // ====================== EVERYONE: show the table ======================
-  function take(s) { S = s; until = s.left ? Date.now() + s.left : 0; lastHeard = Date.now(); render(); }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  let prev = null;            // the table as last drawn, to work out what moved
+  let potShown = 0;           // what the pile on the felt shows right now
+  let winShown = '', winLanded = '';
+  let holdStack = null;       // your stacks wait for won chips to land before they grow
+  let myRollShown = 0;
 
+  const winKey = s => (s && s.phase === 'payout' && s.win ? s.win.pid + ':' + s.hand + ':' + s.win.amount + ':' + s.k : '');
+  const potNow = s => (s.phase === 'payout' ? 0 : s.pot);
+
+  function take(s) {
+    const old = prev;
+    const wk = winKey(s);
+    if (old && wk && wk !== winShown && s.win.pid === me.id && !reduced) {
+      const was = old.players.find(q => q.id === me.id);
+      if (was) holdStack = was.stack;
+    }
+    S = s; until = s.left ? Date.now() + s.left : 0; lastHeard = Date.now();
+    render();
+    moves(old, s);
+    prev = JSON.parse(JSON.stringify(s));
+  }
+
+  // ---------- dice: yours are the full-size thrown dice, the others' are small ----------
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const SHOW = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+  function aim(d, n) {
+    const [bx, by] = SHOW[n];
+    d.cube.style.transform = `translateZ(calc(var(--die) * -0.5)) rotateX(${d.tx * 360 + bx}deg) rotateY(${d.ty * 360 + by}deg)`;
+  }
+  function buildDie(face) {
+    const el = document.createElement('div'); el.className = 'die';
+    const cube = document.createElement('div'); cube.className = 'cube';
+    for (let n = 1; n <= 6; n++) {
+      const f = document.createElement('div'); f.className = 'face f' + n;
+      for (let c = 0; c < 9; c++) { const cell = document.createElement('span'); if (PIPS[n].includes(c)) cell.appendChild(document.createElement('i')); f.appendChild(cell); }
+      cube.appendChild(f);
+    }
+    el.appendChild(cube);
+    const d = { el, cube, tx: 0, ty: 0, face };
+    aim(d, face);
+    return d;
+  }
+  const myDice = [4, 5, 6].map(n => { const d = buildDie(n); $('myDice').appendChild(d.el); return d; });
+  function showMine(values, toss) {
+    myDice.forEach((d, i) => {
+      const v = values[i];
+      d.el.classList.toggle('gone', !v);
+      if (!v) return;
+      if (toss && !reduced) {
+        d.tx += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+        d.ty += (2 + rnd(2)) * (rnd(2) ? 1 : -1);
+        d.cube.style.transitionDelay = i * 70 + 'ms';
+        d.el.style.setProperty('--tx', rnd(101) - 50 + '%');
+        d.el.style.setProperty('--ty', 150 + rnd(60) + '%');
+        d.el.style.setProperty('--r0', rnd(141) - 70 + 'deg');
+        d.el.style.setProperty('--rz', rnd(21) - 10 + 'deg');
+        d.el.style.animationDelay = i * 70 + 'ms';
+        d.el.classList.remove('toss'); void d.el.offsetWidth; d.el.classList.add('toss');
+        aim(d, v);
+      } else if (d.face !== v) aim(d, v);
+      d.face = v;
+    });
+    $('myDice').setAttribute('aria-label', 'Your dice: ' + values.filter(Boolean).join(', '));
+  }
   function dieEl(v, shake) {
     const d = document.createElement('div');
     d.className = 'd' + (v ? ' v' + v : ' blank') + (shake ? ' shake' : '');
-    const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+    const pips = PIPS[v] || [];
     for (let i = 0; i < 9; i++) { const c = document.createElement('span'); if (pips.includes(i)) c.appendChild(document.createElement('i')); d.appendChild(c); }
     return d;
   }
+
+  // ---------- chips ----------
+  const DENOMS = [1000, 100, 10];
+  const split = a => DENOMS.map(d => { const n = Math.floor(a / d); a -= n * d; return n; });
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  function pileInto(box, amount, perStack, maxCols) {
+    box.textContent = '';
+    let cols = 0;
+    split(amount).forEach((n, i) => {
+      while (n > 0 && cols < maxCols) {
+        const k = Math.min(n, perStack), st = document.createElement('span');
+        st.className = 'pstack'; st.style.setProperty('--n', k);
+        for (let j = 0; j < k; j++) { const c = document.createElement('i'); c.className = 'pc c' + DENOMS[i]; c.style.setProperty('--i', j); st.appendChild(c); }
+        box.appendChild(st); n -= k; cols++;
+      }
+    });
+  }
+  function drawPot() {
+    pileInto($('potChips'), potShown, 6, 6);
+    $('potTotal').textContent = fmt(potShown);
+    $('potSpot').classList.toggle('empty', potShown === 0);
+    $('potSpot').setAttribute('aria-label', 'Pot: ' + fmt(potShown));
+  }
+  function chipsFor(amount, max) {
+    const out = [];
+    split(amount).forEach((n, i) => { for (let j = 0; j < n && out.length < max; j++) out.push(DENOMS[i]); });
+    return out;
+  }
+  function fly(denom, from, to, delay) {
+    const [x0, y0] = centre(from), [x1, y1] = centre(to);
+    const chip = document.createElement('i');
+    chip.className = 'pc fly c' + denom; chip.style.left = x0 + 'px'; chip.style.top = y0 + 'px';
+    document.body.appendChild(chip);
+    const done = () => chip.remove();
+    return chip.animate([
+      { transform: 'translate(-50%, -50%) scale(1.2)' },
+      { transform: `translate(-50%, -50%) translate(${(x1 - x0) / 2}px, ${(y1 - y0) / 2 - 22}px) scale(1.35)`, offset: .5 },
+      { transform: `translate(-50%, -50%) translate(${x1 - x0}px, ${y1 - y0}px) scale(1)` }
+    ], { duration: 460, delay: delay || 0, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }).finished.then(done, done);
+  }
+  const burst = (amount, from, to, delay) => Promise.all(chipsFor(amount, 7).map((d, i) => fly(d, from, to, delay + i * 75)));
+  const seatEl = id => (id === me.id ? $('myRail') : document.querySelector('.opp[data-pid="' + id + '"]')) || $('potChips');
+
+  // Your rack: how the chips you are holding sit in three stacks (a stack runs out, the next one up breaks into ten).
+  const chipBtns = [...document.querySelectorAll('#myRail .chip')];
+  function rack(x) {
+    let tens = (x % 100) / 10, rest = x - tens * 10;
+    if (tens === 0 && rest >= 100) { tens = 10; rest -= 100; }
+    let hundreds = (rest % 1000) / 100; rest -= hundreds * 100;
+    if (hundreds === 0 && rest >= 1000) { hundreds = 10; rest -= 1000; }
+    return { 1000: rest / 1000, 100: hundreds, 10: tens };
+  }
+  function drawStacks(amount) {
+    const have = rack(Math.max(0, Math.round(amount / 10) * 10));
+    for (const btn of chipBtns) {
+      const d = Number(btn.dataset.v), n = have[d], shown = Math.min(n, 12);
+      const st = btn.querySelector('.chipstack'); st.textContent = '';
+      for (let j = 0; j < shown; j++) { const c = document.createElement('i'); c.className = 'pc c' + d; c.style.setProperty('--i', j); st.appendChild(c); }
+      if (n > 12) { const m = document.createElement('span'); m.className = 'chipcount'; m.textContent = '\u00d7' + n; st.appendChild(m); }
+      btn.style.setProperty('--n', Math.max(shown, 1));
+      btn.classList.toggle('none', n === 0);
+    }
+  }
+
+  // ---------- what moved since the last picture: chips into the pot, the pot to the winner ----------
+  function moves(old, s) {
+    if (!old || reduced) {
+      potShown = potNow(s); drawPot();
+      const wk = winKey(s); if (wk) { winShown = winLanded = wk; holdStack = null; render(); }
+      return;
+    }
+    const wk = winKey(s);
+    if (wk && wk !== winShown) {
+      winShown = wk;
+      const amt = s.win.amount, to = seatEl(s.win.pid);
+      potShown = 0; drawPot();
+      burst(amt, $('potChips'), to, 0).then(() => { winLanded = wk; holdStack = null; if (S) render(); });
+      return;
+    }
+    const flights = [];
+    s.players.forEach(p => {
+      const was = old.players.find(q => q.id === p.id);
+      const add = p.put - (was ? was.put : 0);
+      if (add > 0) flights.push(burst(add, seatEl(p.id), $('potChips'), flights.length * 140));
+    });
+    if (flights.length) Promise.all(flights).then(() => { potShown = potNow(S); drawPot(); });
+    else if (potShown !== potNow(s)) { potShown = potNow(s); drawPot(); }
+  }
+
+  function clock(el, active, total) {
+    el.getAnimations().forEach(a => a.cancel());
+    const left = until ? Math.max(0, until - Date.now()) : 0;
+    el.hidden = !(active && left);
+    if (el.hidden) return;
+    el.animate([{ transform: 'scaleX(' + Math.min(1, left / total) + ')' }, { transform: 'scaleX(0)' }], { duration: left, fill: 'forwards' });
+  }
+  const isActive = id => (S.phase === 'rolloff' ? S.cands.includes(id) && P(id).die == null : false) || S.turn === id
+    || (S.phase === 'bet' && id === S.setter) || (S.phase === 'ante' && !P(id).in && !P(id).dec);
+  const totalFor = () => (S.phase === 'bet' ? T.BET : S.phase === 'ante' ? T.ANTE : T.ROLL);
+
   function render() {
     if (!S) return;
-    $('door').hidden = true; $('seats').hidden = false; $('mid').hidden = false; $('controls').hidden = false; $('codeBox').hidden = false;
+    $('door').hidden = true; $('codeBox').hidden = false;
+    $('opps').hidden = false; $('middle').hidden = false; $('controls').hidden = false;
+    $('felt').classList.add('playing');
     $('code').textContent = S.code;
-    $('pot').textContent = fmt(S.pot);
     $('status').textContent = S.msg; $('status').classList.toggle('win', !!S.winMsg);
     $('why').textContent = S.why;
     const fresh = S.roll && S.roll.n !== shownRoll ? S.roll.pid : null;
     if (S.roll) shownRoll = S.roll.n;
+    const landed = winKey(S) && winKey(S) === winLanded;
 
-    const seats = $('seats');
-    seats.textContent = ''; seats.style.display = 'grid'; seats.style.gap = '10px';
-    const rollers = S.phase === 'rolloff' ? S.cands.filter(id => P(id).die == null) : (S.turn ? [S.turn] : []);
-    S.players.forEach((p, i) => {
+    // the others
+    const opps = $('opps'); opps.textContent = '';
+    S.players.filter(p => p.id !== me.id).forEach(p => {
       const el = document.createElement('section');
-      const active = rollers.includes(p.id) || (S.phase === 'bet' && p.id === S.setter) || (S.phase === 'ante' && !p.in && !p.dec);
-      el.className = 'seat' + (active ? ' turn' : '') + (S.win && S.win.pid === p.id ? ' won' : '') + ((p.out || p.dec === 'out') ? ' dim' : '');
-      const who = document.createElement('div'); who.className = 'who';
-      const b = document.createElement('b'); b.textContent = p.name + (p.id === me.id ? ' (you)' : '');
-      const sm = document.createElement('small'); sm.textContent = fmt(p.stack);
-      if (p.id === S.setter && S.phase !== 'lobby' && S.phase !== 'rolloff') { const tag = document.createElement('i'); tag.textContent = 'sets'; sm.appendChild(tag); }
-      who.append(b, sm);
-      const dice = document.createElement('div'); dice.className = 'dice';
-      const vals = S.phase === 'rolloff' || (p.die != null && !p.dice) ? [p.die] : (p.dice || [0, 0, 0]);
-      vals.forEach(v => dice.appendChild(dieEl(v || 0, fresh === p.id)));
+      el.dataset.pid = p.id;
+      el.className = 'opp' + (isActive(p.id) ? ' turn' : '') + (landed && S.win.pid === p.id ? ' won' : '') + ((p.out || p.dec === 'out') ? ' dim' : '');
+      const b = document.createElement('b'); b.textContent = p.name;
+      const sub = document.createElement('div'); sub.className = 'sub';
+      const amt = document.createElement('span'); amt.textContent = fmt(p.stack); sub.appendChild(amt);
+      if (p.id === S.setter && S.phase !== 'lobby' && S.phase !== 'rolloff') { const t = document.createElement('i'); t.textContent = 'sets'; sub.appendChild(t); }
+      const mini = document.createElement('div'); mini.className = 'mini';
+      const vals = S.phase === 'rolloff' || (p.die != null && !p.dice) ? [p.die || 0] : (p.dice || [0, 0, 0]);
+      vals.forEach(v => mini.appendChild(dieEl(v, fresh === p.id)));
       const call = document.createElement('div'); call.className = 'call';
-      call.textContent = p.label || (S.phase === 'lobby' ? 'Seat ' + (i + 1) : '');
-      if (p.put) { const s2 = document.createElement('small'); s2.textContent = fmt(p.put) + ' in'; call.appendChild(s2); }
-      el.append(who, dice, call);
-      if (active && until) { const c = document.createElement('i'); c.className = 'clock'; const left = Math.max(0, until - Date.now());
-        el.appendChild(c); c.animate([{ transform: 'scaleX(' + Math.min(1, left / (S.phase === 'bet' ? T.BET : T.ROLL)) + ')' }, { transform: 'scaleX(0)' }], { duration: left, fill: 'forwards' }); }
-      seats.appendChild(el);
+      call.textContent = p.label || (p.put ? fmt(p.put) + ' in' : '');
+      el.append(b, sub, mini, call);
+      if (landed && S.win.pid === p.id) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = '+' + fmt(S.win.amount); el.appendChild(t); }
+      const c = document.createElement('i'); c.className = 'clock'; el.appendChild(c); clock(c, isActive(p.id), totalFor());
+      opps.appendChild(el);
     });
-    // the pot strip sits under the seats on a phone-height screen
+    opps.hidden = !opps.children.length && S.phase !== 'lobby';
+
+    // you
+    const p = P(me.id), mine = $('me');
+    mine.hidden = !p;
+    if (p) {
+      const shownStack = holdStack != null ? holdStack : p.stack;
+      $('meName').textContent = p.name;
+      $('meStack').textContent = fmt(shownStack);
+      if (p.id === S.setter && S.phase !== 'lobby' && S.phase !== 'rolloff') { const t = document.createElement('i'); t.textContent = 'sets'; $('meStack').appendChild(t); }
+      $('meCall').textContent = p.label || (S.phase === 'lobby' ? 'Seated' : '');
+      $('mePut').textContent = p.put && S.phase !== 'payout' ? fmt(p.put) + ' in' : '';
+      const won = landed && S.win.pid === me.id;
+      mine.className = 'me' + (isActive(me.id) ? ' turn' : '') + (won ? ' won' : '') + ((p.out || p.dec === 'out') ? ' dim' : '');
+      const vals = S.phase === 'rolloff' || (p.die != null && !p.dice) ? [p.die || 0, 0, 0] : (p.dice || null);
+      if (!vals || !vals[0]) { mine.classList.add('idle'); showMine(S.phase === 'rolloff' ? [myDice[0].face, 0, 0] : myDice.map(d => d.face), false); }
+      else {
+        const toss = fresh === me.id && S.roll.n !== myRollShown;
+        if (toss) myRollShown = S.roll.n;
+        showMine(vals, toss);
+      }
+      const sp = $('splash');
+      if (won) {
+        if (sp.hidden) { sp.innerHTML = ''; sp.append('+' + fmt(S.win.amount)); const sm = document.createElement('small'); sm.textContent = 'Your chips'; sp.appendChild(sm); sp.hidden = false; }
+      } else sp.hidden = true;
+      clock($('meClock'), isActive(me.id), totalFor());
+    }
     controls();
   }
 
@@ -447,38 +741,51 @@ button { touch-action: manipulation; cursor: pointer; }
   const note = t => { const p = document.createElement('p'); p.className = 'note'; p.textContent = t; return p; };
   const send = (a, v) => { const m = { t: 'act', id: me.id, a, v, k: S.k }; if (isHost) act(me.id, a, v, S.k); else net.send(m); };
   const shareUrl = () => location.origin + location.pathname + '?t=' + S.code;
+  const secsLeft = () => (until ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0);
+
+  chipBtns.forEach(b => b.addEventListener('click', () => {
+    const p = P(me.id), v = Number(b.dataset.v);
+    if (!p || S.phase !== 'bet' || S.setter !== me.id || myBet + v > Math.min(S.cap, p.stack)) return;
+    myBet += v; controls();
+  }));
 
   function controls() {
-    const box = $('controls'); box.textContent = '';
+    const info = $('info'), main = $('main');
+    info.textContent = ''; main.textContent = '';
     const p = P(me.id);
-    if (!p) { box.append(note('This table is full. Ask your friend to start another.')); return; }
-    const secs = until ? Math.max(0, Math.ceil((until - Date.now()) / 1000)) : 0;
+    if (!p) { chipBtns.forEach(b => b.classList.add('idle')); drawStacks(0); main.append(note('This table is full. Ask your friend to start another.')); return; }
+    const betting = S.phase === 'bet' && S.setter === me.id && !S.busy;
+    if (betting && betKey !== S.k) { betKey = S.k; myBet = Math.min(S.bet, p.stack); }
+    chipBtns.forEach(b => { const v = Number(b.dataset.v); b.classList.toggle('idle', !betting); b.disabled = betting && myBet + v > Math.min(S.cap, p.stack); });
+    drawStacks(holdStack != null ? holdStack : p.stack - (betting ? myBet : 0));
+    const secs = secsLeft();
+
     if (S.phase === 'lobby') {
-      box.append(btn('go', 'Share the link', 'Text it to your friends', share));
-      if (isHost) box.append(btn('go plain', 'Start the game', '', () => send('start'), S.players.length < 2));
-      else box.append(note('Waiting for ' + nameOf(S.players[0].id) + ' to start.'));
+      info.append(btn('ghost', 'Share link', '', share));
+      if (isHost) main.append(btn('go', 'Start the game', S.players.length < 2 ? 'Waiting for a second player' : S.players.length + ' at the table', () => send('start'), S.players.length < 2));
+      else main.append(note('Waiting for ' + nameOf(S.players[0].id) + ' to start.'));
     } else if (S.phase === 'rolloff') {
-      if (S.cands.includes(me.id) && p.die == null && !S.busy) box.append(btn('go', 'Roll', 'One die. Low sets the bet', () => send('roll')));
-      else box.append(note('Rolling for who sets the bet.'));
+      if (S.cands.includes(me.id) && p.die == null && !S.busy) main.append(btn('go', 'Roll', 'One die. Low sets the bet', () => send('roll')));
+      else main.append(note('Rolling for who sets the bet.'));
     } else if (S.phase === 'bet') {
-      if (S.setter === me.id && !S.busy) {
-        if (betKey !== S.k) { betKey = S.k; myBet = S.bet; }
-        const row = document.createElement('div'); row.className = 'betrow';
+      if (betting) {
         const out = document.createElement('output'); out.textContent = fmt(myBet);
-        const add = v => btn('chipbtn c' + v, v === 1000 ? '$1K' : '$' + v, '', () => { myBet = Math.min(S.cap, myBet + v); controls(); }, myBet + v > S.cap);
-        row.append(add(10), add(100), add(1000), out, btn('ghost', 'Clear', '', () => { myBet = 0; controls(); }), btn('ghost', 'Max', '', () => { myBet = S.cap; controls(); }));
-        box.append(row, btn('go', 'Set the bet', fmt(myBet) + ' each to play', () => send('bet', myBet), myBet < 10));
-      } else box.append(note(nameOf(S.setter) + ' is setting the bet.'));
+        const lab = document.createElement('span'); lab.className = 'label'; lab.textContent = 'Bet';
+        info.append(lab, out, btn('ghost', 'Clear', '', () => { myBet = 0; controls(); }), btn('ghost', 'Max', '', () => { myBet = Math.min(S.cap, p.stack); controls(); }));
+        main.append(btn('go', 'Set the bet', myBet >= 10 ? fmt(myBet) + ' each to play' : 'Tap your chips to bet', () => send('bet', myBet), myBet < 10));
+      } else main.append(note(nameOf(S.setter) + ' is setting the bet.'));
     } else if (S.phase === 'ante') {
       if (!p.in && !p.dec && !S.busy) {
         const pair = document.createElement('div'); pair.className = 'pair';
-        pair.append(btn('go', 'Ante ' + fmt(Math.min(S.base, p.stack)), secs ? secs + ' seconds' : 'Match the bet', () => send('ante')), btn('go plain', 'Sit out', '', () => send('sit')));
-        box.append(pair);
-      } else box.append(note(p.in ? 'You are in. Waiting on the others.' : 'You are sitting this one out.'));
+        const a = btn('go', 'Ante ' + fmt(Math.min(S.base, p.stack)), secs ? secs + ' seconds' : 'Match the bet', () => send('ante'));
+        if (secs) a.querySelector('small').dataset.secs = '1';
+        pair.append(a, btn('go plain', 'Sit out', '', () => send('sit')));
+        main.append(pair);
+      } else main.append(note(p.in ? 'You are in. Waiting on the others.' : 'You are sitting this one out.'));
     } else if (S.phase === 'roll') {
-      if (S.turn === me.id && !S.busy) box.append(btn('go', 'Roll', secs ? secs + ' seconds' : '', () => send('roll')));
-      else box.append(note(S.turn ? (S.turn === me.id ? 'Dice in the air.' : nameOf(S.turn) + ' is rolling.') : ''));
-    } else box.append(note(S.win ? (S.win.pid === me.id ? 'That pot is yours.' : nameOf(S.win.pid) + ' won the hand.') : ''));
+      if (S.turn === me.id && !S.busy) { const r = btn('go', 'Roll', secs ? secs + ' seconds' : '', () => send('roll')); if (secs) r.querySelector('small').dataset.secs = '1'; main.append(r); }
+      else main.append(note(S.turn === me.id ? 'Dice in the air.' : S.turn ? nameOf(S.turn) + ' is rolling.' : ''));
+    } else main.append(note(S.win ? (S.win.pid === me.id ? 'That pot is yours. You set the next bet.' : nameOf(S.win.pid) + ' won the hand.') : ''));
   }
   async function share() {
     const url = shareUrl(), text = 'Cee-Lo. Table ' + S.code + '.';
@@ -488,8 +795,8 @@ button { touch-action: manipulation; cursor: pointer; }
   let flashT = null;
   function flash(t) { const b = $('netMsg'); b.textContent = t; b.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => { b.hidden = true; }, 4000); }
 
-  // keep the countdown on the buttons fresh
-  setInterval(() => { if (S && until && (S.phase === 'ante' || S.phase === 'roll')) { const b = document.querySelector('#controls .go small'); if (b && /seconds/.test(b.textContent)) b.textContent = Math.max(0, Math.ceil((until - Date.now()) / 1000)) + ' seconds'; } }, 500);
+  // keep the countdown on your button fresh
+  setInterval(() => { document.querySelectorAll('[data-secs]').forEach(el => { el.textContent = secsLeft() + ' seconds'; }); }, 500);
 
   // ====================== getting to a table ======================
   function myName() { const n = $('name').value.trim().slice(0, 12) || 'Player'; me.name = n; store.set('ceelo-name', n); return n; }
