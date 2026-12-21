@@ -267,3 +267,8 @@ a:hover, a:focus-visible { color: var(--red); }
   color: var(--off);
 }
 .lyrics[hidden] { display: none; }
+
+/* Tracks with no lyrics yet: plain title, no "+ lyrics" tag. */
+.track-title.no-lyrics { cursor: default; }
+.track-title.no-lyrics:hover { color: var(--white); }
+.track-title.no-lyrics::after { content: none; }
