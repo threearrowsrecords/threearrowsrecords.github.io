@@ -50,6 +50,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   --fs-1: clamp(14px, 2.3cqmin, 20px);
   --fs-2: clamp(19px, 3.8cqmin, 36px);
   --fs-3: clamp(20px, 5cqmin, 52px);
+  --pchip: clamp(18px, min(5.2cqw, 4.4cqh), 34px);   /* a chip lying in the pot */
   height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -226,6 +227,40 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   text-wrap: balance;
 }
 
+/* ---------- the pot: one pile on the center strip, your chips and the house's together ---------- */
+.pot { display: grid; justify-items: center; gap: .35em; margin-bottom: .2em; }
+.pot-chips {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--pchip) * .24);
+  min-height: calc(var(--pchip) * .62);
+}
+.pstack {
+  position: relative;
+  width: var(--pchip);
+  height: calc(var(--pchip) * (.62 + (var(--n, 1) - 1) * .2));
+}
+.pc {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--pchip) * var(--lift, .2) * var(--i, 0));
+  width: var(--pchip);
+  height: calc(var(--pchip) * .62);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse, var(--c) 0 50%, transparent 53%),
+    repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
+  box-shadow:
+    0 calc(var(--pchip) * .1) 0 rgba(0, 0, 0, .6),
+    0 calc(var(--pchip) * .18) calc(var(--pchip) * .16) rgba(0, 0, 0, .4),
+    inset 0 0 0 1px rgba(245, 236, 217, .22);
+}
+.pc.fly { position: fixed; bottom: auto; z-index: 6; pointer-events: none; }
+.pot-total { margin: 0; }
+.pot-total b { color: var(--ivory); font-variant-numeric: tabular-nums; }
+.pot.empty .pot-total { opacity: .5; }
+
 /* ---------- dice ---------- */
 .die {
   position: relative;
@@ -298,29 +333,74 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   border-top: 1px solid rgba(226, 185, 100, .4);
 }
 .chips { display: flex; gap: calc(var(--chip) * .2); }
+/* Your chips: three stacks seen at an angle, one per value. Each stack is as tall as the
+   number of those chips you are holding, so it grows when you win and shrinks when you bet or lose.
+   The stack rises out of a fixed box, so the table never shifts as it changes. */
 .chip {
+  --pchip: var(--chip);
+  --lift: .09;
   position: relative;
   width: var(--chip);
   height: var(--chip);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  background: none;
   cursor: pointer;
-  font: 400 calc(var(--chip) * .23)/1 var(--font-display);
+  font: 400 calc(var(--chip) * .21)/1 var(--font-display);
   color: var(--t, #fff);
-  background:
-    radial-gradient(circle, var(--c) 0 56%, transparent 57%),
-    repeating-conic-gradient(from 8deg, var(--ivory) 0 16deg, var(--c) 16deg 45deg);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, .6), 0 7px 14px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(0, 0, 0, .28);
   transition: transform .12s, filter .2s;
 }
-.chip::after {
+.chipstack { position: absolute; inset: 0; }
+.chipval {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--chip) * var(--lift) * (var(--n, 1) - 1));
+  width: 100%;
+  height: calc(var(--chip) * .62);
+  display: grid;
+  place-items: center;
+}
+.chipval::before {
   content: "";
   position: absolute;
-  inset: 16%;
+  inset: 15% 13%;
   border-radius: 50%;
   border: 1.5px dashed var(--ring, rgba(255, 255, 255, .5));
 }
+.chipcount {
+  position: absolute;
+  right: -18%;
+  bottom: 0;
+  padding: .15em .4em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .7);
+  color: var(--ivory);
+  font: 700 calc(var(--chip) * .17)/1 var(--font-body);
+  letter-spacing: .04em;
+}
+/* Chip racks: once you are holding $101,000 or more, each full $100,000 is racked up beside the
+   bankroll so the stacks on the rail stay a sensible height. It is still your money and still in play. */
+.racks { display: inline-flex; align-items: center; gap: .3em; margin-right: .6em; vertical-align: middle; }
+.racks:empty { display: none; }
+.racks svg, .rackfly svg { display: block; height: 1.7em; width: auto; }
+.racks b { color: var(--brass); letter-spacing: .04em; }
+.rackfly { position: fixed; z-index: 7; pointer-events: none; font-size: var(--fs-1); }
+.racks.bump { animation: rackBump .5s ease-out; }
+@keyframes rackBump { 0% { transform: scale(1.5); } 100% { transform: none; } }
+
+/* No chips of this value left: an empty spot on the rail. */
+.chip.none .chipstack::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(245, 236, 217, .3);
+}
+.chip.none .chipval { color: rgba(245, 236, 217, .45); }
+.chip.none .chipval::before { display: none; }
 .c10 { --c: #1e4c9e; }
 .c100 { --c: #17161a; }
 .c1000 { --c: #d19a22; --t: #1b1113; --ring: rgba(27, 17, 19, .55); }
@@ -377,6 +457,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .mid { margin: calc(var(--pad) * .5) 0; }
   .controls { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "chips bet" "go go"; row-gap: calc(var(--pad) * .8); }
   .chips { grid-area: chips; }
+  .chip { --lift: .07; }
+  .racks svg:nth-of-type(n+2) { display: none; }   /* phones: one rack and a count */
   .bet { grid-area: bet; justify-content: flex-end; }
   .go { grid-area: go; width: 100%; }
 }
@@ -390,6 +472,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 @container (max-height: 430px) {
   .role, .call small { display: none; }
   .why { display: none; }
+  .pot-total { display: none; }
+}
+@container (max-height: 340px) {
+  .pot { display: none; }
 }
 
 /* ---------- rules sheet ---------- */
@@ -417,7 +503,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
 @media (prefers-reduced-motion: reduce) {
   .cube, .chip, .go { transition: none; }
-  .die.toss, .bank.up output, .bank.down output { animation: none; }
+  .die.toss, .bank.up output, .bank.down output, .racks.bump { animation: none; }
 }
 </style>
 </head>
@@ -430,7 +516,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       <p class="handno label">Hand <b id="hand">1</b></p>
       <button class="ghost" id="rulesBtn" type="button">Rules</button>
       <div class="bank" id="bankBox">
-        <span class="label">Bankroll</span>
+        <span class="label"><span class="racks" id="racks" role="img" aria-label=""></span>Bankroll</span>
         <output id="bank">$1,000</output>
       </div>
     </header>
@@ -446,6 +532,10 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       </section>
 
       <div class="mid">
+        <div class="pot empty" id="pot" role="img" aria-label="Pot: $0">
+          <div class="pot-chips" id="potChips"></div>
+          <p class="label pot-total">Pot <b id="potTotal">$0</b></p>
+        </div>
         <p class="status" id="status" role="status">Your dice first</p>
         <p class="why" id="why">Set the point, then the house tries to beat it.</p>
         <p class="legend" id="legend">4·5·6 wins · 1·2·3 loses · Trips beat points · High point takes it</p>
@@ -463,9 +553,9 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
     <footer class="controls">
       <div class="chips" role="group" aria-label="Add to your bet">
-        <button class="chip c10" id="chip10" type="button" data-v="10" aria-label="Add $10 to your bet">$10</button>
-        <button class="chip c100" id="chip100" type="button" data-v="100" aria-label="Add $100 to your bet">$100</button>
-        <button class="chip c1000" id="chip1000" type="button" data-v="1000" aria-label="Add $1,000 to your bet">$1K</button>
+        <button class="chip c10" id="chip10" type="button" data-v="10" aria-label="Add $10 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$10</span></button>
+        <button class="chip c100" id="chip100" type="button" data-v="100" aria-label="Add $100 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$100</span></button>
+        <button class="chip c1000" id="chip1000" type="button" data-v="1000" aria-label="Add $1,000 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$1K</span></button>
       </div>
       <div class="bet">
         <div class="betline"><span class="label" id="betLabel">Bet</span><output id="bet">$100</output></div>
@@ -660,7 +750,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
     // After a push the bet is locked until someone wins: no chips, no Clear, no All in.
     const betting = phase === 'bet' && !state.locked;
-    $('betLabel').textContent = state.locked ? 'Pot' : 'Bet';
+    $('betLabel').textContent = state.locked ? 'Riding' : 'Bet';
     for (const c of chips) c.disabled = !betting || state.bet + Number(c.dataset.v) > state.bank;
     $('clear').disabled = !betting || state.bet === 0;
     $('allin').disabled = !betting || state.bet === state.bank;
@@ -681,6 +771,186 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
     // Only save between hands, so closing mid-hand can't dodge a loss or lose a win.
     if (phase !== 'play') save();
+  }
+
+  // ---------- the pot ----------
+  // One pile on the center strip. Half of it is your bet, half is the house matching it.
+  // potView is what is lying on the felt right now; chips in the air land and then update it.
+  const potBox = $('pot'), potEl = $('potChips'), potTotal = $('potTotal');
+  const DENOMS = [1000, 100, 10];
+  const STACK = 8, MAXCOLS = 9;
+  let potView = { you: 0, house: 0 };
+  const split = a => DENOMS.map(d => { const n = Math.floor(a / d); a -= n * d; return n; });
+  const wanted = () => (phase === 'broke' ? 0 : state.bet);
+  const youSide = () => document.querySelector('.chips');
+  const houseSide = () => lanes.house.el.querySelector('.who');
+
+  function drawPot() {
+    const a = split(potView.you), b = split(potView.house);
+    potEl.textContent = '';
+    let cols = 0;
+    DENOMS.forEach((d, i) => {
+      let n = a[i] + b[i];
+      while (n > 0 && cols < MAXCOLS) {
+        const k = Math.min(n, STACK);
+        const stack = document.createElement('span');
+        stack.className = 'pstack';
+        stack.style.setProperty('--n', k);
+        for (let j = 0; j < k; j++) {
+          const chip = document.createElement('i');
+          chip.className = 'pc c' + d;
+          chip.style.setProperty('--i', j);
+          stack.appendChild(chip);
+        }
+        potEl.appendChild(stack);
+        n -= k;
+        cols++;
+      }
+    });
+    const total = potView.you + potView.house;
+    potTotal.textContent = fmt(total);
+    potBox.classList.toggle('empty', total === 0);
+    potBox.setAttribute('aria-label', 'Pot: ' + fmt(total));
+  }
+
+  // Your rack: how the chips you are holding (bankroll minus what is in the pot) sit in three stacks.
+  // When a stack runs out, a chip from the next one up is broken into ten of them, like making change.
+  const RACKMAX = 12;
+  const RACK = 100000;               // one rack: a hundred $1K chips
+  const RACK_SVG = '<svg viewBox="0 0 46 28" aria-hidden="true"><rect x="1" y="1" width="44" height="26" rx="4" fill="#120607" stroke="#e2b964" stroke-width="1.5"/>'
+    + [0, 1, 2, 3, 4].map(i => '<rect x="4" y="' + (4 + i * 4.3) + '" width="38" height="3.1" rx="1.5" fill="#d19a22"/>'
+      + '<line x1="5" x2="41" y1="' + (5.55 + i * 4.3) + '" y2="' + (5.55 + i * 4.3) + '" stroke="#f5ecd9" stroke-width="3.1" stroke-dasharray="1.2 2.6" opacity=".85"/>').join('')
+    + '</svg>';
+  const racksEl = $('racks');
+  let racksShown = 0;
+  // Always leave at least $1,000 loose on the rail: the first rack goes up at $101,000.
+  const racksFor = x => (x >= RACK + 1000 ? Math.floor((x - 1000) / RACK) : 0);
+
+  function drawRacks(n) {
+    racksEl.innerHTML = RACK_SVG.repeat(Math.min(n, 3)) + (n > 1 ? '<b>\u00d7' + n + '</b>' : '');
+    racksEl.setAttribute('aria-label', n ? n + (n === 1 ? ' rack' : ' racks') + ' of ' + fmt(RACK) : '');
+  }
+  function flyRack(from, to) {
+    const [x0, y0] = centre(from), [x1, y1] = centre(to);
+    const r = document.createElement('span');
+    r.className = 'rackfly';
+    r.innerHTML = RACK_SVG;
+    r.style.left = x0 + 'px';
+    r.style.top = y0 + 'px';
+    document.querySelector('.table').appendChild(r);
+    const done = () => r.remove();
+    return r.animate([
+      { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 1, offset: .2 },
+      { transform: `translate(-50%, -50%) translate(${x1 - x0}px, ${y1 - y0}px) scale(1)`, opacity: 1 }
+    ], { duration: 800, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both' }).finished.then(done, done);
+  }
+  // Rack chips up, or break a rack back down, so the picture matches what you are holding.
+  function setRacks(n, instant) {
+    if (n === racksShown) return;
+    const up = n > racksShown;
+    racksShown = n;
+    if (reduced || instant) { drawRacks(n); return; }
+    if (up) {
+      flyRack(youSide(), $('bankBox')).then(() => {
+        drawRacks(racksShown);
+        racksEl.classList.remove('bump');
+        void racksEl.offsetWidth;
+        racksEl.classList.add('bump');
+      });
+    } else {
+      drawRacks(n);
+      flyRack($('bankBox'), youSide());
+    }
+  }
+
+  function rack(x) {
+    let tens = (x % 100) / 10, rest = x - tens * 10;
+    if (tens === 0 && rest >= 100) { tens = 10; rest -= 100; }
+    let hundreds = (rest % 1000) / 100;
+    rest -= hundreds * 100;
+    if (hundreds === 0 && rest >= 1000) { hundreds = 10; rest -= 1000; }
+    return { 1000: rest / 1000, 100: hundreds, 10: tens };
+  }
+  // hold = true keeps the racks as they are for an in-between moment (a win that is about to be re-bet).
+  function drawStacks(amount, hold, instant) {
+    amount = Math.max(0, amount);
+    const r = hold ? Math.min(racksShown, Math.floor(amount / RACK)) : racksFor(amount);
+    setRacks(r, instant);
+    const have = rack(amount - r * RACK);
+    for (const btn of chips) {
+      const d = Number(btn.dataset.v), n = have[d], shown = Math.min(n, RACKMAX);
+      const stack = btn.querySelector('.chipstack');
+      stack.textContent = '';
+      for (let j = 0; j < shown; j++) {
+        const chip = document.createElement('i');
+        chip.className = 'pc c' + d;
+        chip.style.setProperty('--i', j);
+        stack.appendChild(chip);
+      }
+      if (n > RACKMAX) {
+        const more = document.createElement('span');
+        more.className = 'chipcount';
+        more.textContent = '\u00d7' + n;
+        stack.appendChild(more);
+      }
+      btn.style.setProperty('--n', Math.max(shown, 1));
+      btn.classList.toggle('none', n === 0);
+    }
+  }
+
+  // A handful of chips (biggest first) that stand in for an amount while it is in the air.
+  function chipsFor(amount, max) {
+    const out = [];
+    split(amount).forEach((n, i) => { for (let j = 0; j < n && out.length < max; j++) out.push(DENOMS[i]); });
+    return out;
+  }
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  function fly(denom, from, to, delay) {
+    const [x0, y0] = centre(from), [x1, y1] = centre(to);
+    const chip = document.createElement('i');
+    chip.className = 'pc fly c' + denom;
+    chip.style.left = x0 + 'px';
+    chip.style.top = y0 + 'px';
+    document.querySelector('.table').appendChild(chip);
+    const dx = x1 - x0, dy = y1 - y0;
+    const done = () => chip.remove();
+    return chip.animate([
+      { transform: 'translate(-50%, -50%) scale(1.2)' },
+      { transform: `translate(-50%, -50%) translate(${dx / 2}px, ${dy / 2 - 16}px) scale(1.3)`, offset: .5 },
+      { transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(1)` }
+    ], { duration: 380, delay: delay || 0, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }).finished.then(done, done);
+  }
+  const burst = (amount, from, to, delay) =>
+    Promise.all(chipsFor(amount, 6).map((d, i) => fly(d, from, to, delay + i * 70)));
+
+  // Bring the pile in line with the bet. Chips you add fly up from the rail and the house answers
+  // with a matching chip; chips you take back fly home, and the house takes its own back too.
+  function syncPot(opts = {}) {
+    const want = wanted();
+    if (reduced || opts.instant) { potView = { you: want, house: want }; drawPot(); drawStacks(state.bank - want, false, true); return; }
+    const dYou = want - potView.you, dHouse = want - potView.house;
+    // Chips coming back join your stacks when they land; chips going out leave your stacks as they take off.
+    if (dYou < 0) { burst(-dYou, potEl, youSide(), 0).then(() => drawStacks(state.bank - wanted())); potView.you = want; }
+    if (dHouse < 0) { burst(-dHouse, potEl, houseSide(), 120); potView.house = want; }
+    drawPot();
+    if (dYou > 0) {
+      drawStacks(state.bank - want);
+      burst(dYou, opts.from || youSide(), potEl, 0).then(() => { potView.you = wanted(); drawPot(); });
+    }
+    if (dHouse > 0) burst(dHouse, houseSide(), potEl, 220).then(() => { potView.house = wanted(); drawPot(); });
+  }
+
+  // The hand is decided: the whole pile goes to you (down to your chips) or away to the house.
+  function collect(toYou) {
+    const total = potView.you + potView.house;
+    const landed = (!reduced && total > 0) ? burst(total, potEl, toYou ? youSide() : houseSide(), 0) : Promise.resolve();
+    potView = { you: 0, house: 0 };
+    drawPot();
+    landed
+      .then(() => { drawStacks(state.bank, true); return pause(reduced ? 0 : 280); })   // your stacks grow (or don't)
+      .then(() => syncPot());                                                    // then the next hand's bet goes down
   }
 
   // ---------- one hand ----------
@@ -797,6 +1067,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         : ' Another ' + fmt(rate) + ' goes in. ' + fmt(next) + ' rides. ';
       say('Push', why + pot + again);
       render();
+      syncPot();          // another matching bet lands on the pile
       return;
     }
 
@@ -804,6 +1075,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     state.locked = false;
     if (phase === 'bet') state.bet = Math.min(rate, state.bank);
     render();
+    collect(winner === 'you');
   }
 
   // ---------- controls ----------
@@ -813,10 +1085,11 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       if (phase !== 'bet' || state.bet + v > state.bank) return;
       state.bet += v;
       render();
+      syncPot({ from: c });
     });
   }
-  $('clear').addEventListener('click', () => { if (phase === 'bet') { state.bet = 0; render(); } });
-  $('allin').addEventListener('click', () => { if (phase === 'bet') { state.bet = state.bank; render(); } });
+  $('clear').addEventListener('click', () => { if (phase === 'bet') { state.bet = 0; render(); syncPot(); } });
+  $('allin').addEventListener('click', () => { if (phase === 'bet') { state.bet = state.bank; render(); syncPot(); } });
 
   go.addEventListener('click', () => {
     if (busy) return;
@@ -828,6 +1101,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       phase = 'bet';
       say('Fresh ' + fmt(START), 'House won the last hand, so it sets the point.');
       render();
+      syncPot();
     } else if (phase === 'bet') {
       if (state.bet > 0) startHand();
     } else if (turn === 'you') {
@@ -865,6 +1139,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       }
     }
     render();
+    syncPot({ instant: true });
   }
   start(load());
 })();
