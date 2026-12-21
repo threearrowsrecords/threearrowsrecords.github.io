@@ -272,3 +272,21 @@ a:hover, a:focus-visible { color: var(--red); }
 .track-title.no-lyrics { cursor: default; }
 .track-title.no-lyrics:hover { color: var(--white); }
 .track-title.no-lyrics::after { content: none; }
+
+/* Logos in the tree: an imprint shown as its logo, a band shown as its patch. */
+.node-art { display: inline-flex; align-items: center; gap: 0.4rem; }
+.node-logo { height: 5rem; width: auto; display: block; }
+.leaf-art { padding: 0; margin: 0.3rem 0; line-height: 0; border: 1px solid #333; }
+.leaf-art img { width: 12.5rem; height: auto; display: block; }
+.leaf-art:hover, .leaf-art:focus-visible { border-color: var(--red); outline: 1px solid var(--red); }
+@media (max-width: 40rem) {
+  .node-logo { height: 4rem; }
+  .leaf-art img { width: 10rem; }
+}
+/* Point the branch line at the middle of a logo row. */
+.tree ul ul > li:has(> .node-art)::before { top: 2.5rem; }
+.tree ul ul > li:has(> .leaf-art)::before { top: 4.9rem; }
+@media (max-width: 40rem) {
+  .tree ul ul > li:has(> .node-art)::before { top: 2rem; }
+  .tree ul ul > li:has(> .leaf-art)::before { top: 4rem; }
+}
