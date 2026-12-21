@@ -18,3 +18,18 @@ document.querySelectorAll(".track-title").forEach(function (btn) {
     lyrics.hidden = open;
   });
 });
+
+// Band pages: play straight through. When a song ends, the next one starts,
+// and starting any song stops whatever else was playing.
+(function () {
+  var players = Array.prototype.slice.call(document.querySelectorAll(".track audio"));
+  players.forEach(function (a, i) {
+    a.addEventListener("play", function () {
+      players.forEach(function (other) { if (other !== a) other.pause(); });
+    });
+    a.addEventListener("ended", function () {
+      var next = players[i + 1];
+      if (next) { next.currentTime = 0; next.play(); }
+    });
+  });
+})();
