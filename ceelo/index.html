@@ -88,6 +88,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .rail .ghost { margin-left: auto; }
 .rail .ghost + .ghost { margin-left: 0; }
 a.ghost { color: var(--ivory); text-decoration: none; }
+.ghost.shake.lit { border-color: var(--brass); color: var(--brass); }
+.shake-slot { margin: .6em 0 0; }
+.shake-slot .ghost { font-size: 13px; padding: .3em .9em; }
 .bank { text-align: right; line-height: 1; }
 .bank output {
   display: block;
@@ -558,6 +561,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         <p class="status" id="status" role="status">Your dice first</p>
         <p class="why" id="why">Set the point, then the house tries to beat it.</p>
         <p class="legend" id="legend"><span class="nw">4·5·6 wins</span> · <span class="nw">1·2·3 loses</span> · <span class="nw">Trips beat points</span> · <span class="nw">High point takes it</span></p>
+        <p class="shake-slot" id="shakeSlot" hidden></p>
       </div>
 
       <section class="lane you idle" id="laneYou" aria-label="You">
@@ -1238,6 +1242,11 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     }
   });
 
+  // Shake to roll (shake.js): does what the big button would, but never rebuys for you.
+  document.addEventListener('shakeroll', () => {
+    if (phase !== 'broke' && !go.disabled && !busy) go.click();
+  });
+
   document.addEventListener('keydown', e => {
     if ((e.code === 'Space' || e.key === 'Enter') && e.target === document.body && !$('rules').open) {
       e.preventDefault();
@@ -1279,5 +1288,6 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   start(load());
 })();
 </script>
+<script src="shake.js?v=1"></script>
 </body>
 </html>

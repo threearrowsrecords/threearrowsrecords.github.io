@@ -38,6 +38,7 @@ button { touch-action: manipulation; cursor: pointer; }
 /* ---------- top rail ---------- */
 .rail { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: linear-gradient(#2a1113, var(--rail)); border-bottom: 1px solid rgba(226, 185, 100, .4); }
 .rail h1 { margin: 0; font: 400 22px/1 var(--font-display); color: var(--brass); white-space: nowrap; }
+.ghost.shake.lit { border-color: var(--brass); color: var(--brass); }
 .rail h1 span { font: 600 .5em/1 var(--font-body); letter-spacing: .2em; color: rgba(226, 185, 100, .7); margin-left: .4em; }
 .code { margin-left: auto; text-align: right; line-height: 1; }
 .code b { display: block; margin-top: 3px; font: 400 20px/1 var(--font-display); letter-spacing: .08em; }
@@ -846,5 +847,13 @@ button { touch-action: manipulation; cursor: pointer; }
   window.__table = () => S;      // for testing
 })();
 </script>
+<script>
+  // Shake to roll (../shake.js): only fires when it's your roll.
+  document.addEventListener('shakeroll', () => {
+    const b = [...document.querySelectorAll('button.go')].find(x => !x.disabled && x.firstChild && x.firstChild.textContent.trim() === 'Roll');
+    if (b) b.click();
+  });
+</script>
+<script src="../shake.js?v=1"></script>
 </body>
 </html>
