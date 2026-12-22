@@ -1242,9 +1242,14 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     }
   });
 
-  // Shake to roll (shake.js): does what the big button would, but never rebuys for you.
+  // Shake to roll (shake.js): only ever throws YOUR dice. It won't rebuy, and it won't hit
+  // "Play" to start a hand when the house is setting the point.
   document.addEventListener('shakeroll', () => {
-    if (phase !== 'broke' && !go.disabled && !busy) go.click();
+    if (go.disabled || busy) return;
+    const yourRoll = phase === 'rolloff'
+      || (phase === 'play' && turn === 'you')
+      || (phase === 'bet' && state.shooter === 'you');
+    if (yourRoll) go.click();
   });
 
   document.addEventListener('keydown', e => {
