@@ -292,3 +292,54 @@ a:hover, a:focus-visible { color: var(--red); }
 }
 /* Stacked release: cover big and centered on top, songs below in the same column. */
 .release.stacked { grid-template-columns: minmax(0, 36rem); justify-content: center; gap: 2.5rem; }
+
+/* Our own audio player (built by site.js) */
+.player { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+.player .play {
+  flex: none; width: 2.25rem; height: 2.25rem; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--dim); border-radius: 50%;
+  background: none; color: var(--off); cursor: pointer;
+}
+.player .play svg { width: 0.95rem; height: 0.95rem; fill: currentColor; }
+.player .play:hover { border-color: var(--red); }
+.track.playing .player .play { background: var(--red); border-color: var(--red); color: var(--white); }
+.seek {
+  --p: 0%;
+  flex: 1 1 auto; min-width: 0; height: 1.75rem; margin: 0;
+  -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
+}
+.seek::-webkit-slider-runnable-track {
+  height: 4px; border: 0;
+  background: linear-gradient(var(--red), var(--red)) 0 0 / var(--p) 100% no-repeat, #333;
+}
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%;
+  background: var(--off);
+}
+.seek::-moz-range-track { height: 4px; background: #333; border: 0; }
+.seek::-moz-range-progress { height: 4px; background: var(--red); }
+.seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--off); }
+.track:not(.started) .seek::-webkit-slider-thumb { background: transparent; }
+.track:not(.started) .seek::-moz-range-thumb { background: transparent; }
+.seek:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
+.player .time { flex: none; font: 0.75rem var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.player .dl { flex: none; font: 0.75rem var(--mono); color: var(--off); text-decoration: none; }
+.player .dl:hover { color: var(--red); }
+@media (max-width: 34rem) {
+  .player { flex-wrap: wrap; row-gap: 0.25rem; }
+  .seek { flex-basis: calc(100% - 3rem); }
+  .player .time { margin-left: 3rem; }
+  .player .dl { margin-left: auto; }
+}
+
+/* Whole-album download, under the band name */
+.album-dl { margin: 0.75rem 0 0; }
+.album-dl a {
+  display: inline-block; padding: 0.35rem 0.75rem;
+  font: 0.8rem var(--mono); color: var(--off); text-decoration: none;
+  border: 1px solid #333;
+}
+.album-dl a:hover { color: var(--red); border-color: var(--red); }
+.album-dl span { font: 0.75rem var(--mono); color: var(--dim); margin-left: 0.5rem; }
