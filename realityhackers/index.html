@@ -717,8 +717,11 @@ function drawHole(k, cx, cy){
   ctx.restore();
   // the face: shoulders stay inside the hole, the hat and ears break out over the top edge
   if (im.complete && im.width){
-    ctx.save(); ctx.beginPath(); ctx.rect(cx - 130, cy - 220, 260, 220);
-    for (let i = 0; i < 30; i++){ const a = i / 30 * Math.PI * 2, rr = R0 + JAG[k][i][0]; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    // one outline: the bottom half of the hole, then straight up and around the open top.
+    // (Two overlapping shapes left a hairline where they met, right across the eyes.)
+    ctx.save(); ctx.beginPath();
+    for (let i = 0; i <= 15; i++){ const a = i / 30 * Math.PI * 2, rr = R0 + JAG[k][i][0]; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.lineTo(cx - 130, cy); ctx.lineTo(cx - 130, cy - 220); ctx.lineTo(cx + 130, cy - 220); ctx.lineTo(cx + 130, cy); ctx.closePath();
     ctx.clip();
     const bob = Math.round(Math.sin((tick + off) * 0.12) * 2);
     ctx.drawImage(im, Math.round(cx - im.width / 2), cy + 84 - im.height + bob);
