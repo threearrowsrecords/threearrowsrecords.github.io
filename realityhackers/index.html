@@ -517,7 +517,8 @@ function tornPath(k, cx, cy, r, outer){
   ctx.closePath();
 }
 function drawHole(k, cx, cy){
-  const sel = who === k, R0 = 92, im = FACES[k][sel ? 1 : 0];
+  const sel = true, R0 = 92, off = k === 'nick' ? 0 : 55;            // both boys are lit and moving: a tap picks, so nobody waits dimmed
+  const im = FACES[k][Math.floor((tick + off) / 110) % 2];
   // the torn paper around the hole, with a shadow under it
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 5;
   tornPath(k, cx, cy, R0, true); ctx.fillStyle = '#e9e3d3'; ctx.fill(); ctx.restore();
@@ -532,7 +533,7 @@ function drawHole(k, cx, cy){
     ctx.save(); ctx.beginPath(); ctx.rect(cx - 130, cy - 220, 260, 220);
     for (let i = 0; i < 30; i++){ const a = i / 30 * Math.PI * 2, rr = R0 + JAG[k][i][0]; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
     ctx.clip();
-    const bob = sel ? Math.round(Math.sin(tick * 0.12) * 2) : 0;
+    const bob = Math.round(Math.sin((tick + off) * 0.12) * 2);
     ctx.drawImage(im, Math.round(cx - im.width / 2), cy + 84 - im.height + bob);
     ctx.restore();
   }
@@ -543,7 +544,7 @@ function drawHole(k, cx, cy){
     ctx.save(); ctx.translate(2, 0); tornPath(k, cx, cy, R0 + 1, false); ctx.strokeStyle = GREEN; ctx.stroke(); ctx.restore();
   }
   ctx.font = '700 16px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center';
-  ctx.fillStyle = sel ? GREEN : '#8a8a8a'; ctx.fillText((sel ? '> ' : '') + k.toUpperCase() + (sel ? ' <' : ''), cx, cy + 124);
+  ctx.fillStyle = GREEN; ctx.fillText(k.toUpperCase(), cx, cy + 124);
 }
 function drawTitle(){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
