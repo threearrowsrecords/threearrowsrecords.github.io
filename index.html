@@ -10,7 +10,7 @@
   <meta name="color-scheme" content="dark">
   <title>Three Arrows</title>
   <meta name="description" content="Three Arrows. Voiceless Youth Collective. Tapes and records.">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -40,62 +40,35 @@
     </h1>
   </header>
 
-  <!-- (b) THE TREE -->
-  <nav class="tree" aria-label="Label tree">
+  <!-- (b) THE DOORS: quick ways in. One door per live thing.
+       Cee-Lo door: three dice showing 4-5-6. The black pips on the 5 and 6 are holes cut
+       through the die, so the page shows through and a phone's dark mode can't turn them white. -->
+  <nav class="doors" aria-label="Doors">
+    <a class="dice" href="ceelo/" aria-label="Play Cee-Lo (dice showing 4, 5, 6)" title="cee-lo"><svg width="43" height="43" viewBox="0 0 43 43" aria-hidden="true"><g class="die die-red"><rect x="0" y="0" width="20" height="20" rx="3.8"/><circle cx="5.6" cy="5.6" r="1.9"/><circle cx="14.4" cy="5.6" r="1.9"/><circle cx="5.6" cy="14.4" r="1.9"/><circle cx="14.4" cy="14.4" r="1.9"/></g><g class="die"><path fill-rule="evenodd" d="M26.8,0h12.4a3.8,3.8 0 0 1 3.8,3.8v12.4a3.8,3.8 0 0 1 -3.8,3.8h-12.4a3.8,3.8 0 0 1 -3.8,-3.8v-12.4a3.8,3.8 0 0 1 3.8,-3.8zM26.7,5.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM35.5,5.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM31.1,10a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM26.7,14.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM35.5,14.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0z"/></g><g class="die"><path fill-rule="evenodd" d="M15.3,23h12.4a3.8,3.8 0 0 1 3.8,3.8v12.4a3.8,3.8 0 0 1 -3.8,3.8h-12.4a3.8,3.8 0 0 1 -3.8,-3.8v-12.4a3.8,3.8 0 0 1 3.8,-3.8zM15.8,28.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM15.8,33a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM15.8,37.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,28.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,33a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,37.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0z"/></g></svg></a>
+    <a class="game-door" href="realityhackers/" aria-label="Play Nick &amp; Roger: REALITY HACKERS! The Game" title="reality hackers"><img src="realityhackers/door.png" width="80" height="80" alt=""></a>
+  </nav>
+
+  <!-- (c) THE TREE: the full index. Only live things are listed.
+       What's parked for later is written down in _archive/Three Arrows/site-notes/. -->
+  <nav class="tree" aria-label="Site index">
     <ul>
       <li>
         <button class="node" aria-expanded="false">THREE ARROWS</button>
-        <!-- Cee-Lo door: three dice showing 4-5-6. Links to the game in /ceelo/.
-             The black pips on the 5 and 6 are holes cut through the die, so the page shows through
-             and a phone's dark mode can't turn them white. -->
-        <a class="dice" href="ceelo/" aria-label="Play Cee-Lo (dice showing 4, 5, 6)" title="cee-lo"><svg width="43" height="43" viewBox="0 0 43 43" aria-hidden="true"><g class="die die-red"><rect x="0" y="0" width="20" height="20" rx="3.8"/><circle cx="5.6" cy="5.6" r="1.9"/><circle cx="14.4" cy="5.6" r="1.9"/><circle cx="5.6" cy="14.4" r="1.9"/><circle cx="14.4" cy="14.4" r="1.9"/></g><g class="die"><path fill-rule="evenodd" d="M26.8,0h12.4a3.8,3.8 0 0 1 3.8,3.8v12.4a3.8,3.8 0 0 1 -3.8,3.8h-12.4a3.8,3.8 0 0 1 -3.8,-3.8v-12.4a3.8,3.8 0 0 1 3.8,-3.8zM26.7,5.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM35.5,5.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM31.1,10a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM26.7,14.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM35.5,14.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0z"/></g><g class="die"><path fill-rule="evenodd" d="M15.3,23h12.4a3.8,3.8 0 0 1 3.8,3.8v12.4a3.8,3.8 0 0 1 -3.8,3.8h-12.4a3.8,3.8 0 0 1 -3.8,-3.8v-12.4a3.8,3.8 0 0 1 3.8,-3.8zM15.8,28.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM15.8,33a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM15.8,37.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,28.6a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,33a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0zM23.4,37.4a1.9,1.9 0 1 0 3.8,0a1.9,1.9 0 1 0 -3.8,0z"/></g></svg></a>
-        <!-- Reality Hackers door: the game icon, below the dice. Links to /realityhackers/. -->
-        <a class="game-door" href="realityhackers/" aria-label="Play Nick &amp; Roger: REALITY HACKERS! The Game" title="reality hackers"><img src="realityhackers/door.png" width="80" height="80" alt=""></a>
         <ul>
           <li>
-            <button class="node" aria-expanded="false">VOICELESS YOUTH COLLECTIVE</button>
+            <button class="node" aria-expanded="false">MUSIC</button>
             <ul>
-              <li>
-                <button class="node" aria-expanded="false"><span class="label-note">in affiliation with:</span></button>
-                <ul>
-                  <li><span class="leaf">4D4E / SAINTCASSIANI / DISSEEVERS PORCH CAT SYNDICATE</span></li>
-                  <li><span class="leaf">CURB KID INTERNATIONAL</span></li>
-                  <li><span class="leaf">NATION WIDE PIRATE CREW</span></li>
-                </ul>
-              </li>
+              <!-- Add bands here, one per line. -->
+              <li><a class="leaf leaf-art" href="bands/grandmas-fentanyl/index.html"><img src="assets/gf-harm-initiative.jpg" alt="GRANDMA'S FENTANYL: a harm redistribution initiative" width="200" height="146"></a></li>
             </ul>
           </li>
+          <!-- LIBRARY goes here, between MUSIC and GAMES, when the first book page is live:
+               LIBRARY > Shakespeare, NM > READ / PRINT, then The Last Last Time > READ / PRINT. -->
           <li>
-            <button class="node" aria-expanded="false">IMPRINTS</button>
+            <button class="node" aria-expanded="false">GAMES</button>
             <ul>
-              <li>
-                <button class="node node-art" aria-expanded="false"><img class="node-logo" src="assets/actually-tapes-records.png" alt="actually, tapes. records!" width="102" height="80"> <span class="note">(cassette distro)</span></button>
-                <ul>
-                  <li>
-                    <button class="node" aria-expanded="false">BANDS</button>
-                    <ul>
-                      <!-- Add cassette bands here, one per line, e.g.:
-                      <li><a class="leaf" href="bands/band-name/index.html">BAND NAME</a></li>
-                      -->
-                      <li><a class="leaf leaf-art" href="bands/grandmas-fentanyl/index.html"><img src="assets/gf-harm-initiative.jpg" alt="GRANDMA'S FENTANYL: a harm redistribution initiative" width="200" height="146"></a></li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-              <li>
-                <button class="node" aria-expanded="false">nobodywantstapestheywantrecordsrecords <span class="note">(vinyl)</span></button>
-                <ul>
-                  <li>
-                    <button class="node" aria-expanded="false">BANDS</button>
-                    <ul>
-                      <!-- Add vinyl bands here, one per line, e.g.:
-                      <li><a class="leaf" href="bands/band-name/index.html">BAND NAME</a></li>
-                      -->
-                      <li><span class="leaf empty">(nothing here yet)</span></li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
+              <li><a class="leaf" href="ceelo/">CEE-LO 四五六</a></li>
+              <li><a class="leaf" href="realityhackers/">REALITY HACKERS</a></li>
             </ul>
           </li>
         </ul>
@@ -103,7 +76,7 @@
     </ul>
   </nav>
 
-  <!-- (c) FOOTER -->
+  <!-- (d) FOOTER -->
   <footer class="foot">
     contact: <a href="mailto:brainsquatters@gmail.com">brainsquatters@gmail.com</a> &middot; hand-built. no tracking. no cookies.
   </footer>

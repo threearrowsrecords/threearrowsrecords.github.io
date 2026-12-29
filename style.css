@@ -113,7 +113,7 @@ a:hover, a:focus-visible { color: var(--red); }
 /* ---------- (b) THE TREE ---------- */
 
 .tree {
-  margin: 3rem 0;
+  margin: 1.6rem 0 3rem;
   font-family: var(--mono);
   font-size: 0.95rem;
 }
@@ -159,17 +159,19 @@ a:hover, a:focus-visible { color: var(--red); }
 
 .node[aria-expanded="false"] ~ ul { display: none; }
 
-/* Cee-Lo door: three dice (4-5-6) stacked two-over-one, beside the top line of the tree. */
-.dice {
-  position: absolute;
-  right: 12%;           /* slide left/right here */
-  top: -0.15rem;
-  display: block;
-  line-height: 0;
-  padding: 0.15rem;
-  text-decoration: none;
+/* ---------- THE DOORS: a row of quick ways in, between the flag and the tree ---------- */
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 2.4rem 0 0;
 }
-.dice svg { width: 2.9rem; height: 2.9rem; display: block; overflow: visible; }
+.doors a { display: block; line-height: 0; padding: 0.15rem; text-decoration: none; }
+.doors a:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
+
+/* Cee-Lo door: three dice (4-5-6) stacked two-over-one. */
+.dice svg { width: 3.4rem; height: 3.4rem; display: block; overflow: visible; }
 .dice .die { transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
 .dice .die rect, .dice .die path { fill: var(--off); }
 .dice .die circle { fill: var(--black); }
@@ -178,32 +180,14 @@ a:hover, a:focus-visible { color: var(--red); }
 .dice:hover .die:nth-child(2), .dice:focus-visible .die:nth-child(2) { transform: rotate(8deg); }
 .dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-6deg); }
 .dice:hover .die rect, .dice:focus-visible .die rect, .dice:hover .die path, .dice:focus-visible .die path { fill: var(--white); }
-.dice:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
-/* Phones: lift the dice into the gap between the flag and the tree, right corner,
-   so they never sit on top of the tree's text. */
-@media (max-width: 40rem) {
-  .dice { right: 0; top: -2.95rem; }
-  .dice svg { width: 2.4rem; height: 2.4rem; }
-}
 
-/* Reality Hackers door: the game icon, directly below the dice. */
-.game-door {
-  position: absolute;
-  right: 12%;           /* same column as the dice */
-  top: 3.25rem;         /* dice height + a small gap */
-  display: block;
-  line-height: 0;
-  padding: 0.15rem;
-}
-.game-door img { width: 2.9rem; height: 2.9rem; display: block; border-radius: 0.35rem; transition: transform 0.15s; }
+/* Reality Hackers door: the game icon. */
+.game-door img { width: 3.4rem; height: 3.4rem; display: block; border-radius: 0.35rem; transition: transform 0.15s; }
 .game-door:hover img, .game-door:focus-visible img { transform: rotate(-6deg) scale(1.08); }
-.game-door:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
-/* Leave room for the two doors so the lower one never lands on the footer line. */
-.tree > ul > li { min-height: 6.6rem; }
+
 @media (max-width: 40rem) {
-  .game-door { right: 0; top: -0.3rem; }
-  .game-door img { width: 2.4rem; height: 2.4rem; }
-  .tree > ul > li { min-height: 2.9rem; }
+  .doors { gap: 0.9rem; margin-top: 1.8rem; }
+  .dice svg, .game-door img { width: 3rem; height: 3rem; }
 }
 
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
