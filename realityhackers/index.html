@@ -39,7 +39,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;dis
 <body>
 <div id="wrap">
   <canvas id="c" width="768" height="432"></canvas>
-  <div id="hint">Turn the phone sideways for a bigger screen.<br>Keyboard: arrows or WASD to move, J to hit, K to jump.</div>
+  <div id="hint">Turn the phone sideways for a bigger screen.<br>Keyboard: arrows to move, Z to hit, X to jump.<br>Or WASD to move, J to hit, K to jump.</div>
   <div id="fs">FULL SCREEN</div>
   <div id="fstip">On iPhone: tap Share, then Add to Home Screen. Open the game from that icon and it fills the screen.</div>
 </div>
@@ -149,7 +149,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- enemy types: each tier is tougher ----------
 const TYPES = [
   {name:'COP', shirt:'#3f5fc4', arm:'#3f5fc4', pants:'#1c2340', hat:'#1c2340', hp:3, sp:0.55, dmg:1, shoots:false},
-  {name:'ICE', shirt:'#1d1f1c', arm:'#4b5a3c', pants:'#8a7a5c', hat:'#1d1f1c', hp:5, sp:0.72, dmg:1, shoots:false},
+  {name:'ICE', shirt:'#1d1f1c', arm:'#4b5a3c', pants:'#8a7a5c', hat:'#1d1f1c', hp:5, sp:0.72, dmg:1, shoots:false, zap:true},   // carries a taser: the hit locks you up longer
   {name:'FED', shirt:'#4a4a54', arm:'#4a4a54', pants:'#2e2e36', hat:null,      hp:7, sp:0.80, dmg:2, shoots:true }   // three-letter tier: also fires
 ];
 const SKINS = ['#e6c3a5', '#dcb694', '#ecd0b6'];
@@ -201,11 +201,11 @@ function hitEnemy(e, dmg, launch, dir){
   else { e.st = 'hurt'; e.tm = 14; e.vx = dir * 1.8; snd(200, 0.09, 'square', 0.08); }
 }
 
-function hurtPlayer(dmg, dir){
+function hurtPlayer(dmg, dir, zap){
   const p = player;
   if (p.inv > 0 || p.hp <= 0) return;
-  p.hp -= dmg; p.stun = 16; p.inv = 60; p.kx = dir * 2.5; p.atk = 0; p.kick = false;
-  shake = 6; hitstop = 5; snd(80, 0.25, 'sawtooth', 0.12);
+  p.hp -= dmg; p.stun = zap ? 34 : 16; p.inv = 60; p.kx = dir * 2.5; p.atk = 0; p.kick = false;
+  shake = 6; hitstop = 5; snd(80, 0.25, 'sawtooth', 0.12); if (zap){ snd(1250, 0.32, 'sawtooth', 0.07); snd(95, 0.32, 'square', 0.08); }
   if (p.hp <= 0){ state = 'over'; overT = 0; best = Math.max(best, score); }
 }
 
@@ -299,7 +299,7 @@ function step(){
       if (e.cool > 0) e.cool--;
       if (e.engage && Math.abs(e.x - p.x) < 42 && Math.abs(e.y - p.y) < 6 && e.cool <= 0){ e.st = 'windup'; e.tm = 22; }
       else if (e.t.shoots && !e.engage && e.x > camX + 6 && e.x < camX + W - 6){
-        if (--e.shotCool <= 0 && Math.abs(e.y - p.y) < 8){ e.st = 'aim'; e.tm = 30; }
+        if (--e.shotCool <= 0 && Math.abs(e.y - p.y) < 8){ e.st = 'aim'; e.tm = 24; }
       }
     }
     else if (e.st === 'windup'){ if (--e.tm <= 0){ e.st = 'attack'; e.tm = 10; } }
@@ -307,16 +307,16 @@ function step(){
       e.tm--;
       if (e.tm === 7){
         const d = (p.x - e.x) * e.face;
-        if (d > -6 && d < 48 && Math.abs(p.y - e.y) < 10 && p.z < 16) hurtPlayer(e.t.dmg, e.face);
-        else snd(160, 0.05, 'triangle', 0.03);
+        if (d > -6 && d < 48 && Math.abs(p.y - e.y) < 10 && p.z < 16) hurtPlayer(e.t.dmg, e.face, e.t.zap);
+        else snd(e.t.zap ? 1100 : 160, 0.05, 'triangle', 0.03);
       }
       if (e.tm <= 0){ e.st = 'approach'; e.cool = 50 + Math.random() * 50; }
     }
     else if (e.st === 'aim'){
       if (--e.tm <= 0){
-        shots.push({x:e.x + e.face*34, y:e.y, vx:e.face * 2.1});
+        shots.push({x:e.x + e.face*34, y:e.y, vx:e.face * 2.6});
         snd(700, 0.12, 'square', 0.05);
-        e.st = 'approach'; e.shotCool = 150 + Math.random() * 120;
+        e.st = 'approach'; e.shotCool = 105 + Math.random() * 90;
       }
     }
     e.y = Math.max(GY0, Math.min(GY1, e.y));
@@ -562,8 +562,15 @@ function buildGoon(e, lying){
   });
   // ---- front arm, and whatever is in the hand ----
   const tool = (h, a, len) => { const x2 = h[0] + len * Math.sin(a), y2 = h[1] + len * Math.cos(a); line('#0d0d10', 6, [h[0] - 5 * Math.sin(a), h[1] - 5 * Math.cos(a), x2, y2]); line('rgba(255,255,255,.28)', 1.5, [h[0], h[1] - 1.5, x2, y2 - 1.5]); };
-  if (st === 'windup'){ const h = arm(-2.45, -3.0, T.arm, true); if (!T.shoots) tool(h, -3.3, 36); }
-  else if (st === 'attack'){ const h = arm(1.42, 1.56, T.arm, true); if (!T.shoots) tool(h, 1.5, 34); }
+  const taser = (h, a, arc) => {                                                                     // yellow body, black nose, and the arc jumping off it
+    const sx = Math.sin(a), cy = Math.cos(a), x1 = h[0] + 16 * sx, y1 = h[1] + 16 * cy;
+    line('#e8c81e', 9, [h[0] - 3 * sx, h[1] - 3 * cy, x1, y1]); line('#111114', 9, [h[0] + 10 * sx, h[1] + 10 * cy, x1, y1]);
+    const n = arc ? 6 : 3, L = arc ? 34 : 9, pts = [x1, y1];
+    for (let i = 1; i <= n; i++){ const d = i / n * L, j = (grain(i * 7 + (tick >> 1), e.slot + 3) - 0.5) * (arc ? 15 : 8); pts.push(x1 + d * sx + j * cy, y1 + d * cy - j * sx); }
+    if (arc || tick % 6 < 4){ line('#49c8ff', 6.5, pts); line('#ffffff', 2.6, pts); }
+  };
+  if (st === 'windup'){ const h = arm(-2.45, -3.0, T.arm, true); if (T.zap) taser(h, -3.3, false); else if (!T.shoots) tool(h, -3.3, 36); }
+  else if (st === 'attack'){ const h = arm(1.42, 1.56, T.arm, true); if (T.zap) taser(h, 1.5, true); else if (!T.shoots) tool(h, 1.5, 34); }
   else if (st === 'aim'){ const h = arm(1.4, 1.58, T.arm, true); box('#0d0d10', h[0] - 2, h[1] - 9, 22, 7, 1); box('#0d0d10', h[0] - 3, h[1] - 4, 7, 11, 2); line('rgba(255,255,255,.3)', 1.2, [h[0], h[1] - 8, h[0] + 18, h[1] - 8]); }
   else if (st === 'hurt') arm(-0.9, -1.7, T.arm, true);
   else arm(walk ? -Math.sin(p) * 0.45 : 0.1, walk ? -Math.sin(p) * 0.45 + 0.4 : 0.42, T.arm, true);
