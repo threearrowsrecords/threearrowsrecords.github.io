@@ -396,7 +396,7 @@ a.ghost { color: var(--ivory); text-decoration: none; }
   font: 700 calc(var(--chip) * .17)/1 var(--font-body);
   letter-spacing: .04em;
 }
-/* Chip racks: when the chips on your rail reach $100,000, everything but $1,000 is racked up beside the
+/* Chip racks: when the chips on your rail reach $10,000, everything but $1,000 is racked up beside the
    bankroll so the stacks never get out of hand. It is still your money and still in play. */
 .racks { display: inline-flex; align-items: center; gap: .3em; margin-right: .6em; vertical-align: middle; }
 .racks:empty { display: none; }
@@ -546,7 +546,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       <section class="lane house idle" id="laneHouse" aria-label="House">
         <div class="who">
           <h2>House</h2>
-          <p class="hbank" id="hbankBox">Bank <output id="houseBank">$1,000</output><span class="busts" id="busts" hidden></span></p>
+          <p class="hbank" id="hbankBox" hidden>Bank <output id="houseBank">$1,000</output><span class="busts" id="busts" hidden></span></p>
           <p class="role" id="roleHouse">Rolls to beat it</p>
         </div>
         <div class="dice" id="diceHouse" role="img" aria-label="House dice, not rolled yet"></div>
@@ -608,7 +608,6 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       <dt>Push</dt><dd>Same score on both sides. Your bet stays in the pot and another bet the same size goes in. The bet is locked until someone wins. If you can't cover it, you're all in.</dd>
       <dt>Shooter</dt><dd>To start, you and the house each roll one die. Low die sets the point. After that, the winner of a hand rolls first and sets the point for the next one.</dd>
       <dt>Pay</dt><dd>Even money. You win what you bet or lose what you bet.</dd>
-      <dt>House bank</dt><dd>The house starts with $1,000 too. You can only bet what it can cover. Take its last dollar and you bust the house: it re-ups with a fresh $1,000 and the count goes up.</dd>
     </dl>
   </div>
 </dialog>
@@ -758,8 +757,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     c.lastElementChild.textContent = sub;
   }
 
-  // The most you can bet: your bankroll, but never more than the house can cover.
-  const cap = () => Math.max(0, Math.min(state.bank, state.house));
+  // The most you can bet: your whole bankroll. The house is unlimited and covers any bet.
+  const cap = () => Math.max(0, state.bank);
 
   let shownHouse = state.house;
   function showHouse() {
@@ -886,7 +885,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   // Your rack: how the chips you are holding (bankroll minus what is in the pot) sit in three stacks.
   // When a stack runs out, a chip from the next one up is broken into ten of them, like making change.
   const RACKMAX = 12;
-  const RACK = 100000;               // one rack: a hundred $1K chips
+  const RACK = 10000;                // one rack: ten $1K chips
   const RACK_SVG = '<svg viewBox="0 0 46 28" aria-hidden="true"><rect x="1" y="1" width="44" height="26" rx="4" fill="#120607" stroke="#e2b964" stroke-width="1.5"/>'
     + [0, 1, 2, 3, 4].map(i => '<rect x="4" y="' + (4 + i * 4.3) + '" width="38" height="3.1" rx="1.5" fill="#d19a22"/>'
       + '<line x1="5" x2="41" y1="' + (5.55 + i * 4.3) + '" y2="' + (5.55 + i * 4.3) + '" stroke="#f5ecd9" stroke-width="3.1" stroke-dasharray="1.2 2.6" opacity=".85"/>').join('')
@@ -950,7 +949,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     if (!hold && amount - r >= RACK) r = amount - LOOSE;                 // over-stacked: rack all but $1,000
     if (amount - r <= 0 && r > 0) r -= Math.min(r, LOOSE);               // out of loose chips: bring $1,000 down
     state.racked = r;
-    setRacks(r > 0 ? Math.max(1, Math.floor(r / RACK)) : 0, instant);   // one rack per full $100,000, at least one
+    setRacks(r > 0 ? Math.max(1, Math.floor(r / RACK)) : 0, instant);   // one rack per full $10,000, at least one
     const have = rack(amount - r);
     for (const btn of chips) {
       // With chips in the racks there is always a $1K chip to reach for.
@@ -1155,22 +1154,11 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
 
     if (winner === 'you') {
       state.bank += bet;
-      state.house -= bet;
       state.shooter = 'you';
       lanes.you.el.classList.add('won');
-      if (state.house <= 0) {
-        // Busted the house: it took its last dollar, so it re-ups with a fresh stack.
-        state.busts += 1;
-        state.house = START;
-        const h = lanes.house.el;
-        h.classList.remove('busted'); void h.offsetWidth; h.classList.add('busted');
-        say('You busted the house!', why + ' You took its last ' + fmt(bet) + '. The house re-ups ' + fmt(START) + '. You set the point next.', 'win');
-      } else {
-        say('You win ' + fmt(bet), why + ' You set the point next.', 'win');
-      }
+      say('You win ' + fmt(bet), why + ' You set the point next.', 'win');
     } else if (winner === 'house') {
       state.bank -= bet;
-      state.house += bet;
       state.shooter = 'house';
       lanes.house.el.classList.add('won');
       if (state.bank <= 0) {
@@ -1185,9 +1173,8 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       // Push: the pot stays, another bet at the same rate goes in, and the bet locks until someone wins.
       // If the bankroll can't cover the extra bet, the player is all in.
       const again = state.shooter === 'you' ? 'You set the point again.' : 'House sets the point again.';
-      // The house has to cover it too, so the bet can't go past what the house has.
       const next = Math.min(bet + rate, cap());
-      const houseShort = state.house < state.bank;
+      const houseShort = false;   // the house is unlimited
       state.base = rate;
       state.locked = true;
       state.bet = next;
@@ -1270,7 +1257,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
       state.bank = saved.bank;
       state.house = Number.isFinite(saved.house) && saved.house > 0 ? saved.house : START;
       state.busts = Math.max(0, Number(saved.busts) || 0);
-      state.bet = Math.max(0, Math.min(Number(saved.bet) || 0, state.bank, state.house));
+      state.bet = Math.max(0, Math.min(Number(saved.bet) || 0, state.bank));
       state.shooter = saved.shooter === 'house' ? 'house' : 'you';
       state.hand = Number(saved.hand) || 1;
       state.locked = !!saved.locked && state.bet > 0;
