@@ -155,7 +155,7 @@ const TYPES = [
 const SKINS = ['#e6c3a5', '#dcb694', '#ecd0b6'];
 
 // ---------- game state ----------
-let state = 'title', best = 0, who = 'nick';
+let state = 'title', best = 0, who = 'nick', titleT = 0;
 let player, enemies, shots, sparks, drops, stains, camX, wave, waveActive, go, lockX, score, hitstop, shake, banner, bannerT, overT, tick = 0;
 
 function start(){
@@ -168,19 +168,19 @@ function start(){
 }
 
 function spawnWave(){
-  const loop = Math.floor(wave / LOOP_LEN);
+  const loop = Math.min(10, Math.floor(wave / LOOP_LEN));          // every loop is harder than the last, up to a ceiling
   const count = Math.min(2 + Math.floor(wave / 2), 6);
   for (let i = 0; i < count; i++){
     const ti = Math.min(2, Math.floor(Math.random() * Math.min(3, 1 + wave / 2.5)));
     const t = TYPES[ti];
     const fromLeft = wave > 0 && Math.random() < 0.35;
-    const hp = t.hp + loop;
+    const hp = t.hp + Math.min(8, loop);
     enemies.push({
       t, x: fromLeft ? camX - 24 - i*18 : camX + W + 24 + i*18,
       y: GY0 + 6 + Math.random() * (GY1 - GY0 - 12), z:0, vz:0, vx:0, face:-1,
       hp, max:hp, sp: t.sp * (1 + 0.08 * loop), skin: SKINS[Math.floor(Math.random() * SKINS.length)],
       st:'approach', tm:0, cool: 30 + Math.random()*60, flash:0, pool:0,
-      off:(Math.random()*2-1)*24, slot:i, engage:false, shotCool: 120 + Math.random()*120
+      off:(Math.random()*2-1)*24, slot:i, engage:false, shotCool: 120 + Math.random()*120, rush: 1 + 0.12 * loop
     });
   }
   waveActive = true;
@@ -201,10 +201,12 @@ function hitEnemy(e, dmg, launch, dir){
   else { e.st = 'hurt'; e.tm = 14; e.vx = dir * 1.8; snd(200, 0.09, 'square', 0.08); }
 }
 
-function hurtPlayer(dmg, dir, zap){
+function hurtPlayer(dmg, dir, kind){
+  const zap = kind === 'zap';
   const p = player;
   if (p.inv > 0 || p.hp <= 0) return;
-  p.hp -= dmg; p.stun = zap ? 34 : 16; p.inv = 60; p.kx = dir * 2.5; p.atk = 0; p.kick = false;
+  p.hp -= dmg; p.stun = zap ? 34 : kind === 'shot' ? 22 : 16; p.inv = 60; p.hurtKind = kind || 'hit';
+  if (kind === 'shot'){ bleed(p.x, p.y, 44, dir, 7); sparks.push({x:p.x, y:p.y - 46, t:8}); } p.kx = dir * 2.5; p.atk = 0; p.kick = false;
   shake = 6; hitstop = 5; snd(80, 0.25, 'sawtooth', 0.12); if (zap){ snd(1250, 0.32, 'sawtooth', 0.07); snd(95, 0.32, 'square', 0.08); }
   if (p.hp <= 0){ state = 'over'; overT = 0; best = Math.max(best, score); }
 }
@@ -225,10 +227,11 @@ function step(){
     if (state === 'title'){
       if (stick.x < -0.5 || keys.ArrowLeft || keys.KeyA) who = 'nick';
       if (stick.x > 0.5 || keys.ArrowRight || keys.KeyD) who = 'roger';
-      if (punchQ || jumpQ) start();
+      titleT++;
+      if ((punchQ || jumpQ) && titleT > 30) start();     // a beat before it takes a press, so mashing through a death can't start a new run unseen
     } else {
       overT++;
-      if ((punchQ || jumpQ) && overT > 40) state = 'title';   // back to the pick screen
+      if ((punchQ || jumpQ) && overT > 80){ state = 'title'; titleT = 0; }   // back to the pick screen
     }
     punchQ = jumpQ = false;
     return;
@@ -274,7 +277,8 @@ function step(){
 
   // who gets to step in and swing: only the two closest, the rest circle
   const live = enemies.filter(e => e.st !== 'down' && e.st !== 'hurt').sort((a,b) => Math.abs(a.x-p.x) - Math.abs(b.x-p.x));
-  live.forEach((e,i) => e.engage = i < 2);
+  const crowd = wave >= LOOP_LEN * 3 ? 3 : 2;              // from loop 4 on, three come at once
+  live.forEach((e,i) => e.engage = i < crowd);
 
   for (const e of enemies){
     if (e.flash > 0) e.flash--;
@@ -307,16 +311,16 @@ function step(){
       e.tm--;
       if (e.tm === 7){
         const d = (p.x - e.x) * e.face;
-        if (d > -6 && d < 48 && Math.abs(p.y - e.y) < 10 && p.z < 16) hurtPlayer(e.t.dmg, e.face, e.t.zap);
+        if (d > -6 && d < 48 && Math.abs(p.y - e.y) < 10 && p.z < 16) hurtPlayer(e.t.dmg, e.face, e.t.zap ? 'zap' : 'hit');
         else snd(e.t.zap ? 1100 : 160, 0.05, 'triangle', 0.03);
       }
-      if (e.tm <= 0){ e.st = 'approach'; e.cool = 50 + Math.random() * 50; }
+      if (e.tm <= 0){ e.st = 'approach'; e.cool = (50 + Math.random() * 50) / e.rush; }
     }
     else if (e.st === 'aim'){
       if (--e.tm <= 0){
         shots.push({x:e.x + e.face*34, y:e.y, vx:e.face * 2.6});
         snd(700, 0.12, 'square', 0.05);
-        e.st = 'approach'; e.shotCool = 105 + Math.random() * 90;
+        e.st = 'approach'; e.shotCool = (105 + Math.random() * 90) / e.rush;
       }
     }
     e.y = Math.max(GY0, Math.min(GY1, e.y));
@@ -326,7 +330,7 @@ function step(){
   // FED shots: slow, dodge by changing lanes or jumping
   for (const s of shots){
     s.x += s.vx;
-    if (Math.abs(s.x - p.x) < 9 && Math.abs(s.y - p.y) < 8 && p.z < 20){ hurtPlayer(1, Math.sign(s.vx)); s.dead = true; }
+    if (Math.abs(s.x - p.x) < 9 && Math.abs(s.y - p.y) < 8 && p.z < 20){ hurtPlayer(1, Math.sign(s.vx), 'shot'); s.dead = true; }
     if (s.x < camX - 20 || s.x > camX + W + 20) s.dead = true;
   }
   shots = shots.filter(s => !s.dead);
@@ -350,7 +354,7 @@ function step(){
   }
   if (go){
     const target = p.x - W * 0.45;
-    if (target > camX) camX = Math.min(target, lockX);
+    if (target > camX) camX = Math.min(camX + 3, target, lockX);        // glide, never snap: a snap read as the boy jumping forward
     if (camX >= lockX){ go = false; spawnWave(); }
   }
 }
@@ -392,7 +396,7 @@ function drawBoy(w, sx, sy, face, pose, t, flash){
     ctx.drawImage(flash ? Rn.white : Rn.img, 0, 0, Rn.w * 2, Rn.h * 2, -Rn.ax, -Rn.h + 3, Rn.w, Rn.h);
     ctx.restore(); return;
   }
-  const S = (pose === 'idle' || pose === 'hurt' || pose === 'down') ? B.idle : B.hit;
+  const S = (pose === 'idle' || pose === 'hurt' || pose === 'down' || pose === 'zap' || pose === 'shot') ? B.idle : B.hit;
   const img = flash ? S.white : S.img;
   // one piece of the picture, nudged by dx, dy
   const part = (x, y, wd, h, dx, dy) => ctx.drawImage(img, x * 2, y * 2, wd * 2, h * 2, -S.ax + x + dx, -S.h + y + dy, wd, h);   // the sheets hold twice the pixels of the street grid
@@ -412,12 +416,24 @@ function drawBoy(w, sx, sy, face, pose, t, flash){
   else if (pose === 'punch1'){ legs(0, 0); upper(3, 0, 0); reach(3, 1); }
   else if (pose === 'punch2'){ legs(0, 2); upper(5, 0, 1); reach(5, 2); }
   else if (pose === 'hurt'){ ctx.rotate(-0.25); whole(-3, 0); }
+  else if (pose === 'zap'){                              // locked rigid, shaking, flickering white, with arcs crawling over him
+    ctx.translate(t % 4 < 2 ? 1 : -1, 0); ctx.scale(1, 1.03);
+    ctx.drawImage(t % 6 < 3 ? S.white : S.img, 0, 0, S.w * 2, S.h * 2, -S.ax, -S.h, S.w, S.h);
+    ctx.lineWidth = 1; ctx.strokeStyle = t % 4 < 2 ? '#49c8ff' : '#ffffff';
+    for (let k = 0; k < 4; k++){
+      let x = -S.ax + 4 + grain(t >> 1, k) * (S.w - 8), y = -S.h + 4 + grain(k + 5, t >> 1) * S.h * 0.7;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let i = 0; i < 4; i++){ x += (grain(t + i * 3, k + 9) - 0.5) * 14; y += 3 + grain(i + 2, t + k) * 6; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+  }
+  else if (pose === 'shot'){ const k = Math.min(1, player.stun / 22); ctx.translate(-2 - 3 * k, -2 * k); ctx.rotate(-0.25 - 0.45 * k); whole(-4, 0); }   // snapped back by the round, then recovering
   else whole(0, 0);
   ctx.restore();
 }
 function boyPose(p){
   if (state === 'over') return 'down';
-  if (p.stun > 0) return 'hurt';
+  if (p.stun > 0) return p.hurtKind === 'zap' ? 'zap' : p.hurtKind === 'shot' ? 'shot' : 'hurt';
   if (p.atk > 0) return (p.atk >= 3 && p.atk <= 10) ? (p.combo === 3 ? 'kick' : p.combo === 2 ? 'punch2' : 'punch1') : 'wind';
   if (p.z > 0) return p.kick ? 'airkick' : 'jump';
   return p.moving ? 'walk' : 'idle';
@@ -747,9 +763,10 @@ function draw(){
   if (bannerT > 0){ ctx.fillStyle = PINK; ctx.font = '16px monospace'; ctx.fillText(banner, W/2, 50); }
   if (state === 'over'){
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = PINK; ctx.font = '16px monospace'; ctx.fillText('RESET', W/2, 90);
+    ctx.fillStyle = PINK; ctx.font = '16px monospace'; ctx.fillText('RESET', W/2, 80);
+    ctx.fillStyle = '#ffd23f'; ctx.font = '8px monospace'; ctx.fillText('you made it to LOOP ' + (Math.floor(wave / LOOP_LEN) + 1) + ', WAVE ' + (wave % LOOP_LEN + 1), W/2, 96);
     ctx.fillStyle = '#fff'; ctx.font = '8px monospace'; ctx.fillText('score ' + score + '   best ' + best, W/2, 110);
-    if (overT > 40 && tick % 60 < 40) ctx.fillText('TAP TO GO AGAIN', W/2, 135);
+    if (overT > 80 && tick % 60 < 40) ctx.fillText('TAP TO GO AGAIN', W/2, 135);
   }
 }
 
