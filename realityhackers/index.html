@@ -754,7 +754,7 @@ function draw(){
       const blink = p.inv > 0 && p.stun <= 0 && tick % 6 < 3;
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath(); ctx.ellipse(Math.round(p.x - camX), Math.round(p.y) + 1, state === 'over' ? 28 : 12, 3, 0, 0, 7); ctx.fill();
-      if (!blink) drawBoy(who, p.x - camX, p.y - p.z, p.face, boyPose(p), tick, p.stun > 10 && state !== 'over');   // no hit-flash once he's down, or he lies there as a white cutout
+      if (!blink) drawBoy(who, p.x - camX, p.y - p.z, p.face, boyPose(p), tick, p.stun > 10);   // if he dies mid-flash he stays white on the RESET screen: kept on purpose
     } else drawGoon(it.o);
   }
   for (const d of drops){ ctx.fillStyle = BLOOD; ctx.fillRect(Math.round(d.x - camX), Math.round(d.y - d.z), 2, 2); }
