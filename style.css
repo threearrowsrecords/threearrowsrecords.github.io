@@ -186,11 +186,11 @@ a:hover, a:focus-visible { color: var(--red); }
   .dice svg { width: 2.4rem; height: 2.4rem; }
 }
 
-/* Reality Hackers door: the game icon, sitting just left of the dice. */
+/* Reality Hackers door: the game icon, directly below the dice. */
 .game-door {
   position: absolute;
-  right: calc(12% + 3.7rem);   /* dice position + dice width + a gap */
-  top: -0.15rem;
+  right: 12%;           /* same column as the dice */
+  top: 3.25rem;         /* dice height + a small gap */
   display: block;
   line-height: 0;
   padding: 0.15rem;
@@ -198,9 +198,12 @@ a:hover, a:focus-visible { color: var(--red); }
 .game-door img { width: 2.9rem; height: 2.9rem; display: block; border-radius: 0.35rem; transition: transform 0.15s; }
 .game-door:hover img, .game-door:focus-visible img { transform: rotate(-6deg) scale(1.08); }
 .game-door:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
+/* Leave room for the two doors so the lower one never lands on the footer line. */
+.tree > ul > li { min-height: 6.6rem; }
 @media (max-width: 40rem) {
-  .game-door { right: 3rem; top: -2.95rem; }
+  .game-door { right: 0; top: -0.3rem; }
   .game-door img { width: 2.4rem; height: 2.4rem; }
+  .tree > ul > li { min-height: 2.9rem; }
 }
 
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
