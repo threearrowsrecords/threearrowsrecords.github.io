@@ -356,7 +356,7 @@ a.ghost { color: var(--ivory); text-decoration: none; }
   border-top: 1px solid rgba(226, 185, 100, .4);
 }
 .chips { display: flex; gap: calc(var(--chip) * .2); }
-/* Your chips: four stacks seen at an angle, one per value. Each stack is as tall as the
+/* Your chips: five stacks seen at an angle, one per value. Each stack is as tall as the
    number of those chips you are holding, so it grows when you win and shrinks when you bet or lose.
    The stack rises out of a fixed box, so the table never shifts as it changes. */
 .chip {
@@ -428,6 +428,8 @@ a.ghost { color: var(--ivory); text-decoration: none; }
 .c100 { --c: #17161a; }
 .c1000 { --c: #d19a22; --t: #1b1113; --ring: rgba(27, 17, 19, .55); }
 .c10000 { --c: #6a2c91; }
+.c100000 { --c: #1c7a43; }
+.c100000 .chipval { font-size: .86em; }
 .chip:hover:not(:disabled) { transform: translateY(-3px); }
 .chip:active:not(:disabled) { transform: translateY(1px); }
 .chip:disabled { filter: grayscale(.7) brightness(.5); cursor: not-allowed; }
@@ -490,7 +492,7 @@ a.ghost { color: var(--ivory); text-decoration: none; }
   .handno { display: none; }
   .rail { gap: calc(var(--pad) * .7); }
   .rail .ghost { padding-inline: .6em; letter-spacing: .04em; }
-  /* Four chips on a phone: slightly smaller chips and tighter buttons so nothing overlaps. */
+  /* Five chips on a phone: slightly smaller chips and tighter buttons so nothing overlaps. */
   .table { --chip: clamp(36px, min(11cqw, 8cqh), 70px); }
   .chips { gap: calc(var(--chip) * .12); }
   .betbtns { gap: .3em; }
@@ -591,6 +593,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
         <button class="chip c100" id="chip100" type="button" data-v="100" aria-label="Add $100 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$100</span></button>
         <button class="chip c1000" id="chip1000" type="button" data-v="1000" aria-label="Add $1,000 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$1K</span></button>
         <button class="chip c10000" id="chip10000" type="button" data-v="10000" aria-label="Add $10,000 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$10K</span></button>
+        <button class="chip c100000" id="chip100000" type="button" data-v="100000" aria-label="Add $100,000 to your bet"><span class="chipstack" aria-hidden="true"></span><span class="chipval">$100K</span></button>
       </div>
       <div class="bet">
         <div class="betline"><span class="label" id="betLabel">Bet</span><output id="bet">$100</output></div>
@@ -858,7 +861,7 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
   // One pile on the center strip. Half of it is your bet, half is the house matching it.
   // potView is what is lying on the felt right now; chips in the air land and then update it.
   const potBox = $('pot'), potEl = $('potChips'), potTotal = $('potTotal');
-  const DENOMS = [10000, 1000, 100, 10];
+  const DENOMS = [100000, 10000, 1000, 100, 10];
   const STACK = 8, MAXCOLS = 9;
   let potView = { you: 0, house: 0 };
   const split = a => DENOMS.map(d => { const n = Math.floor(a / d); a -= n * d; return n; });
@@ -965,9 +968,9 @@ dialog::backdrop { background: rgba(10, 2, 3, .72); }
     const have = rack(amount - r);
     for (const btn of chips) {
       // With chips in the racks there is always a $1K chip to reach for, and a $10K chip
-      // whenever you are holding $10,000 or more.
+      // (or a $100K chip) whenever you are holding that much or more.
       const d = Number(btn.dataset.v),
-        n = have[d] || (d === 1000 && r > 0 ? 1 : 0) || (d === 10000 && amount >= RACK ? 1 : 0), shown = Math.min(n, RACKMAX);
+        n = have[d] || (d === 1000 && r > 0 ? 1 : 0) || (d === 10000 && amount >= RACK ? 1 : 0) || (d === 100000 && amount >= 100000 ? 1 : 0), shown = Math.min(n, RACKMAX);
       const stack = btn.querySelector('.chipstack');
       stack.textContent = '';
       for (let j = 0; j < shown; j++) {
