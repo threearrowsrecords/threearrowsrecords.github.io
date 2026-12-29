@@ -161,18 +161,26 @@ const SKINS = ['#e6c3a5', '#dcb694', '#ecd0b6'];
 let state = 'title', best = 0, who = 'nick', titleT = 0;
 let player, enemies, shots, sparks, drops, stains, camX, wave, waveActive, go, lockX, score, hitstop, shake, banner, bannerT, overT, tick = 0;
 
-// ---------- pause, and a run that outlives leaving the app ----------
-// Leaving the tab or app pauses by itself. If the phone throws the page away while you're gone, the run comes back
-// paused at the start of the wave you were on, with your health and score. A dead run is not kept.
+// ---------- pause, and a run that outlives switching apps ----------
+// Leaving the tab or app pauses by itself. The run in progress is kept only for this sitting (session storage): it comes back
+// paused if the phone reloads the page while you were in another app, and it is gone once the game is closed for real.
+// The best score is kept for good.
 let paused = false;
-const SAVE = 'nr-reality-hackers-run';
+const SAVE = 'nr-reality-hackers-run', BEST = 'nr-reality-hackers-best';
 function saveRun(){
+  try { localStorage.setItem(BEST, String(best)); localStorage.removeItem(SAVE); } catch (err) {}      // the second call clears runs saved by the earlier build
   try {
     const live = state === 'play' && player && player.hp > 0;
-    localStorage.setItem(SAVE, JSON.stringify(live ? {who, wave, score, hp: player.hp, best, at: Date.now()} : {best, at: Date.now()}));
+    if (live) sessionStorage.setItem(SAVE, JSON.stringify({who, wave, score, hp: player.hp, at: Date.now()}));
+    else sessionStorage.removeItem(SAVE);
   } catch (err) {}
 }
-function loadRun(){ try { return JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (err) { return null; } }
+function loadRun(){
+  let sv = null, b = 0;
+  try { sv = JSON.parse(sessionStorage.getItem(SAVE) || 'null'); } catch (err) {}
+  try { b = parseInt(localStorage.getItem(BEST) || '0', 10) || 0; const o = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (o && o.best > b) b = o.best | 0; } catch (err) {}
+  return Object.assign({best: b}, sv || {});
+}
 function setPause(v){
   if (state !== 'play') return;
   paused = v; document.getElementById('bZ').textContent = v ? 'GO' : 'II';
