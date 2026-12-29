@@ -30,6 +30,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;dis
 #bP{right:0;bottom:0;background:rgba(57,255,106,.28)}
 #bJ{left:0;top:0;background:rgba(255,63,160,.28)}
 #bZ{right:6px;top:-2px;width:44px;height:44px;font-size:12px;background:rgba(60,60,72,.75)}
+#bZ:empty::before{content:"";display:inline-block;vertical-align:middle;box-sizing:content-box;width:6px;height:18px;border-left:5px solid currentColor;border-right:5px solid currentColor}
 .btn.on{filter:brightness(1.8)}
 #fs{margin-top:4px;padding:7px 12px;font-size:11px;letter-spacing:1px;color:#39ff6a;border:1px solid rgba(57,255,106,.55);border-radius:3px;background:rgba(0,18,6,.8)}
 #fstip{display:none;max-width:300px;margin-top:8px;padding:8px 10px;font-size:11px;line-height:1.5;text-align:center;color:#e9e3d3;border:1px solid rgba(255,63,160,.6);background:#0b0b0d}
@@ -45,7 +46,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;dis
   <div id="fstip">On iPhone: tap Share, then Add to Home Screen. Open the game from that icon and it fills the screen.</div>
 </div>
 <div id="stick"><div id="nub"></div></div>
-<div id="btns"><div class="btn" id="bJ">JUMP</div><div class="btn" id="bP">HIT</div><div class="btn" id="bZ">II</div></div>
+<div id="btns"><div class="btn" id="bJ">JUMP</div><div class="btn" id="bP">HIT</div><div class="btn" id="bZ"></div></div>
 
 <script>
 // ---------- setup ----------
@@ -183,7 +184,7 @@ function loadRun(){
 }
 function setPause(v){
   if (state !== 'play') return;
-  paused = v; document.getElementById('bZ').textContent = v ? 'GO' : 'II';
+  paused = v; document.getElementById('bZ').textContent = v ? 'GO' : '';
   if (v) saveRun();
 }
 if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
@@ -195,7 +196,7 @@ function start(){
   enemies = []; shots = []; sparks = []; drops = []; stains = [];
   camX = 0; wave = 0; score = 0; hitstop = 0; shake = 0; go = false;
   banner = 'LOOP 1'; bannerT = 100;
-  state = 'play'; paused = false; document.getElementById('bZ').textContent = 'II';
+  state = 'play'; paused = false; document.getElementById('bZ').textContent = '';
   spawnWave();
 }
 
