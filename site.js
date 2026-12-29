@@ -8,6 +8,22 @@ document.querySelectorAll(".node").forEach(function (btn) {
   });
 });
 
+// Doors that open a branch of the tree (music, library): open that branch and every
+// branch above it, then bring it into view.
+document.querySelectorAll(".doors [data-open]").forEach(function (door) {
+  door.addEventListener("click", function (e) {
+    var btn = document.querySelector('.node[data-branch="' + door.getAttribute("data-open") + '"]');
+    if (!btn) return;
+    e.preventDefault();
+    for (var li = btn.closest("li"); li; li = li.parentElement.closest("li")) {
+      var b = li.querySelector(":scope > .node");
+      if (b) b.setAttribute("aria-expanded", "true");
+    }
+    btn.scrollIntoView({ behavior: "smooth", block: "center" });
+    btn.focus({ preventScroll: true });
+  });
+});
+
 // Band pages: clicking a track title shows/hides its lyrics.
 document.querySelectorAll(".track-title").forEach(function (btn) {
   btn.addEventListener("click", function () {

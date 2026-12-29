@@ -181,13 +181,20 @@ a:hover, a:focus-visible { color: var(--red); }
 .dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-6deg); }
 .dice:hover .die rect, .dice:focus-visible .die rect, .dice:hover .die path, .dice:focus-visible .die path { fill: var(--white); }
 
+/* Drawn doors (music, library): simple marks in the same off-white and red as the dice. */
+.door-mark svg { width: 3.4rem; height: 3.4rem; display: block; overflow: visible; transition: transform 0.15s; }
+.door-mark .ink { fill: var(--off); }
+.door-mark .red { fill: var(--red); }
+.door-mark:hover svg, .door-mark:focus-visible svg { transform: rotate(-8deg); }
+.door-mark:hover .ink, .door-mark:focus-visible .ink { fill: var(--white); }
+
 /* Reality Hackers door: the game icon. */
 .game-door img { width: 3.4rem; height: 3.4rem; display: block; border-radius: 0.35rem; transition: transform 0.15s; }
 .game-door:hover img, .game-door:focus-visible img { transform: rotate(-6deg) scale(1.08); }
 
 @media (max-width: 40rem) {
   .doors { gap: 0.9rem; margin-top: 1.8rem; }
-  .dice svg, .game-door img { width: 3rem; height: 3rem; }
+  .dice svg, .game-door img, .door-mark svg { width: 3rem; height: 3rem; }
 }
 
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
