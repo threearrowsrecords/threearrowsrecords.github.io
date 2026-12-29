@@ -13,6 +13,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+body.book { height: 100vh; height: 100dvh; }   /* dvh: the real visible height on phones, toolbars and all */
 body.book {
   background: var(--black);
   color: var(--off);
@@ -44,11 +45,26 @@ body.book {
   min-height: 0;
   position: relative;
   display: flex;
+  align-items: stretch;
+  padding: 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.persp {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.6rem;
-  perspective: 2600px;
+  perspective: 4200px;
 }
+/* Phone on its side (body.tall): the open book fills the width and is taller than the screen,
+   so the whole page scrolls and the two bars stay pinned top and bottom. */
+body.book.tall { display: block; height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+body.book.tall .stage { align-items: flex-start; }
+body.book.tall .persp { align-items: flex-start; }
+body.book.tall .bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 10; background: var(--black); }
+body.book.tall .foot { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 10; background: var(--black); }
 .view { position: relative; display: flex; transform-style: preserve-3d; }
 .slot { position: relative; background: #0d0d0d; overflow: hidden; }
 .slot img, .leaf img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
@@ -69,15 +85,14 @@ body.book {
 }
 .leaf .face.back { transform: rotateY(180deg); }
 
-/* the two halves of the stage are the turn buttons */
-.turn {
-  position: absolute; top: 0; bottom: 0; width: 50%;
-  background: none; border: 0; padding: 0; margin: 0; cursor: pointer; z-index: 5;
+/* depth while a page turns: the page darkens as it lifts, and throws a shadow on the page under it */
+.leaf .face { box-shadow: 0 0 28px rgba(0, 0, 0, 0.55); }
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.under {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 90%);
 }
-.turn.prev { left: 0; }
-.turn.next { right: 0; }
-.turn:disabled { cursor: default; }
-.turn:focus-visible { outline: 1px solid var(--red); outline-offset: -3px; }
+.under.mirror { background: linear-gradient(to left, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 90%); }
 
 /* bottom line: arrows and where you are */
 .foot {
@@ -101,3 +116,10 @@ body.book {
 /* no JavaScript: every page, one after another */
 .plain { overflow: auto; }
 .plain img { display: block; width: 100%; max-width: 44rem; margin: 0 auto 0.8rem; }
+
+/* Short screens (a phone on its side): slimmer bars, so the book gets the room. */
+@media (max-height: 480px) {
+  .bar { padding: 0.3rem 0.8rem; }
+  .foot { padding: 0.2rem 0.8rem calc(0.2rem + env(safe-area-inset-bottom)); gap: 1rem; }
+  .foot button { font-size: 1.05rem; padding: 0.1rem 0.7rem; }
+}
