@@ -29,7 +29,7 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--black); }
+html { background: var(--black); color-scheme: dark; }   /* the page is already dark: browsers shouldn't re-darken it */
 
 body {
   margin: 0 auto;
@@ -171,13 +171,13 @@ a:hover, a:focus-visible { color: var(--red); }
 }
 .dice svg { width: 2.9rem; height: 2.9rem; display: block; overflow: visible; }
 .dice .die { transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
-.dice .die rect { fill: var(--off); }
+.dice .die rect, .dice .die path { fill: var(--off); }
 .dice .die circle { fill: var(--black); }
 .dice .die-red circle { fill: var(--red); }
 .dice:hover .die:nth-child(1), .dice:focus-visible .die:nth-child(1) { transform: rotate(-10deg); }
 .dice:hover .die:nth-child(2), .dice:focus-visible .die:nth-child(2) { transform: rotate(8deg); }
 .dice:hover .die:nth-child(3), .dice:focus-visible .die:nth-child(3) { transform: rotate(-6deg); }
-.dice:hover .die rect, .dice:focus-visible .die rect { fill: var(--white); }
+.dice:hover .die rect, .dice:focus-visible .die rect, .dice:hover .die path, .dice:focus-visible .die path { fill: var(--white); }
 .dice:focus-visible { outline: 1px solid var(--red); outline-offset: 2px; }
 /* Phones: lift the dice into the gap between the flag and the tree, right corner,
    so they never sit on top of the tree's text. */
