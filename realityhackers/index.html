@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Nick & Roger: REALITY HACKERS! The Game</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,13 +19,13 @@
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0b0d;color:#cfcfcf;font-family:ui-monospace,Menlo,monospace;overflow:hidden;touch-action:none}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;display:block}
 #hint{font-size:11px;opacity:.55;padding:8px 12px;text-align:center;line-height:1.5}
 @media (orientation:landscape){#hint{display:none}}
-#stick{position:fixed;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22)}
+#stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22)}
 #nub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.3)}
-#btns{position:fixed;right:16px;bottom:22px;width:160px;height:128px}
+#btns{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:160px;height:128px}
 .btn{position:absolute;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;letter-spacing:1px;color:#fff;border:2px solid rgba(255,255,255,.35)}
 #bP{right:0;bottom:0;background:rgba(57,255,106,.28)}
 #bJ{left:0;top:0;background:rgba(255,63,160,.28)}
@@ -54,11 +55,20 @@ const LOOP_LEN = 4;                              // waves per loop
 const GREEN = '#39ff6a', PINK = '#ff3fa0', BLOOD = '#b3161b', BLOOD_DK = '#7d0f13';
 
 function fit(){
-  const s = Math.min(innerWidth / W, innerHeight / H);
+  let aw = innerWidth, ah = innerHeight;
+  const wr = document.getElementById('wrap');                      // the room left inside the notch and home-bar margins
+  if (wr && typeof wr.clientWidth === 'number' && wr.clientWidth > 0 && typeof getComputedStyle === 'function'){
+    const cs = getComputedStyle(wr);
+    aw = wr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    ah = wr.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  }
+  const s = Math.min(aw / W, ah / H);
   cv.style.width = Math.floor(W * s) + 'px';
   cv.style.height = Math.floor(H * s) + 'px';
 }
 addEventListener('resize', fit); fit();
+// a phone reports its new size late after a turn, most of all when opened from the home screen, so measure again
+addEventListener('orientationchange', () => [60, 300, 800].forEach(t => setTimeout(() => { scrollTo(0, 0); fit(); }, t)));
 
 // ---------- sound (tiny synth thumps) ----------
 let ac = null;
