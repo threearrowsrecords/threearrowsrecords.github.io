@@ -686,9 +686,10 @@ function drawTitle(){
   ctx.strokeStyle = GREEN; ctx.lineWidth = 1; ctx.strokeRect(296.5, 160.5, 190, 24);
   drawHole('nick', 228, 304); drawHole('roger', 540, 304);
   ctx.font = '12px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#cfcfcf'; if (tick % 60 < 40) ctx.fillText('TAP A FACE', 384, 300);
-  ctx.fillStyle = '#7d7d7d'; ctx.fillText('HIT x3: combo', 384, 322); ctx.fillText('JUMP + HIT: kick', 384, 338);
-  if (best){ ctx.fillStyle = GREEN; ctx.fillText('BEST ' + best, 384, 360); }
+  // down between the two names, clear of the torn paper
+  ctx.fillStyle = '#cfcfcf'; if (tick % 60 < 40) ctx.fillText('TAP A FACE', 384, 399);
+  ctx.fillStyle = '#8a8a8a'; ctx.fillText('HIT x3: combo', 384, 414); ctx.fillText('JUMP + HIT: kick', 384, 428);
+  if (best){ ctx.fillStyle = GREEN; ctx.fillText('BEST ' + best, 384, 383); }
 }
 
 // ---------- draw ----------
