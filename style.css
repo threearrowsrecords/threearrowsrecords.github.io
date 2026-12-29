@@ -197,6 +197,9 @@ a:hover, a:focus-visible { color: var(--red); }
   .dice svg, .game-door img, .door-mark svg { width: 3rem; height: 3rem; }
 }
 
+/* A tree line split over two lines: the second line sits under the first, not under the [+]. */
+.two-line { display: inline-block; vertical-align: top; }
+
 .leaf { padding: 0.1rem 0.2rem; color: var(--off); display: inline-block; }
 .label-note { color: var(--dim); font-style: italic; }
 .note { color: var(--dim); }
